@@ -40,6 +40,7 @@ public class RepresentanteRepository(IDbConnectionFactory conexiones)
     public int Crear(Representante representante)
     {
         using var conexion = conexiones.CreateConnection();
+        conexion.Open();
         const string sql = "INSERT INTO Representantes (Nombre, Email) VALUES (@Nombre, @Email);";
         conexion.Execute(sql, representante);
         return conexion.ExecuteScalar<int>("SELECT LAST_INSERT_ID();");

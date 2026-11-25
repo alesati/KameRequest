@@ -1,3 +1,6 @@
+-- Seleccione una base vacia de pruebas antes de ejecutar este script.
+-- No contiene usuarios ni contraseñas; las cuentas se crean desde el sistema.
+-- Las columnas de publicacion se conservan por compatibilidad con los repositorios.
 
 CREATE TABLE IF NOT EXISTS Usuarios (
     IdUsuario INT NOT NULL AUTO_INCREMENT,
@@ -52,6 +55,8 @@ CREATE TABLE IF NOT EXISTS Solicitudes (
     FechaIngreso DATE NOT NULL,
     FechaRespuesta DATE NULL,
     FechaInicio DATE NULL,
+    PublicadaExterna TINYINT(1) NOT NULL DEFAULT 0,
+    FechaVencimientoPublicacion DATE NULL,
     PRIMARY KEY (IdSolicitud),
     CONSTRAINT uq_solicitudes_consecutivo UNIQUE (ConsecutivoOficio),
     CONSTRAINT fk_solicitudes_representante
@@ -61,6 +66,11 @@ CREATE TABLE IF NOT EXISTS Solicitudes (
         FOREIGN KEY (IdEstado) REFERENCES EstadosSolicitud (IdEstado)
         ON DELETE RESTRICT ON UPDATE RESTRICT
 ) ENGINE=InnoDB;
+
+-- Completa estas columnas si la tabla ya existia en una base de pruebas.
+ALTER TABLE Solicitudes
+    ADD COLUMN IF NOT EXISTS PublicadaExterna TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS FechaVencimientoPublicacion DATE NULL;
 
 CREATE TABLE IF NOT EXISTS DesglosesSolicitud (
     IdDesglose INT NOT NULL AUTO_INCREMENT,
@@ -107,7 +117,7 @@ CREATE TABLE IF NOT EXISTS Bitacoras (
     IdBitacora INT NOT NULL AUTO_INCREMENT,
     Fecha DATETIME NOT NULL,
     IdUsuario INT NULL,
-    Descripcion TEXT NOT NULL,
+    Descripcion LONGTEXT NOT NULL,
     PRIMARY KEY (IdBitacora),
     INDEX ix_bitacoras_fecha (Fecha),
     CONSTRAINT fk_bitacoras_usuario

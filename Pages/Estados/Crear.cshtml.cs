@@ -17,7 +17,15 @@ public class CrearModel(IEstadoService estados, IBitacoraService bitacora) : Pag
     // procesa los datos enviados desde el formulario
     public IActionResult OnPost()
     {
-        Estado.idEstado = estados.Crear(Estado);
+        try
+        {
+            Estado.idEstado = estados.Crear(Estado);
+        }
+        catch (ArgumentException error)
+        {
+            ModelState.AddModelError(string.Empty, error.Message);
+            return Page();
+        }
         bitacora.RegistrarCreacion(User, "estado", estados.Obtener(Estado.idEstado)!);
         TempData["Mensaje"] = "El estado se creo correctamente.";
         return RedirectToPage("Index");

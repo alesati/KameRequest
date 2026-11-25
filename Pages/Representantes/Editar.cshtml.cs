@@ -27,7 +27,15 @@ public class EditarModel(IRepresentanteService representantes, IBitacoraService 
         var anterior = representantes.Obtener(Representante.IdRepresentante);
         if (anterior is null)
             return NotFound();
-        representantes.Actualizar(Representante);
+        try
+        {
+            representantes.Actualizar(Representante);
+        }
+        catch (ArgumentException error)
+        {
+            ModelState.AddModelError(string.Empty, error.Message);
+            return Page();
+        }
         bitacora.RegistrarActualizacion(User, "representante", anterior, representantes.Obtener(Representante.IdRepresentante));
         TempData["Mensaje"] = "El representante se actualizo correctamente.";
         return RedirectToPage("/Representantes/Index");

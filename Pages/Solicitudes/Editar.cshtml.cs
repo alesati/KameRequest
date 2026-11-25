@@ -39,9 +39,10 @@ public class EditarModel(
             var cambio = solicitudes.ActualizarConNotificacion(User, Solicitud);
             bitacora.RegistrarActualizacion(User, "solicitud", cambio.Anterior, cambio.Actual);
         }
-        catch (ArgumentException)
+        catch (ArgumentException error)
         {
-            return NotFound();
+            ModelState.AddModelError(string.Empty, error.Message);
+            return Page();
         }
 
         TempData["Mensaje"] = "La solicitud se actualizo correctamente.";

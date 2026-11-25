@@ -58,6 +58,8 @@ public class SolicitudRepository(IDbConnectionFactory conexiones)
     {
         using var conexion = conexiones.CreateConnection();
         var estado = ObtenerIdEstadoInicial();
+        // El identificador generado pertenece a la misma conexion que hizo el INSERT.
+        conexion.Open();
         const string sql = """
             INSERT INTO Solicitudes
                 (ConsecutivoOficio, DocumentoRespuesta, DocumentoInicio, Titulo, Descripcion,

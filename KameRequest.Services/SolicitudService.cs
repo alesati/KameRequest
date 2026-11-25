@@ -31,18 +31,20 @@ public class SolicitudService(
 
     public int Crear(Solicitud solicitud)
     {
+        ValidarDatos(solicitud, false);
         try
         {
             return repositorio.Crear(solicitud);
         }
         catch (MySqlException error) when (error.Number == 1062)
         {
-            throw new ArgumentException("El consecutivo de oficio ya existe.");
+            throw new RegistroDuplicadoException("El consecutivo de oficio ya existe.");
         }
     }
 
     public void Actualizar(Solicitud solicitud)
     {
+        ValidarDatos(solicitud, true);
         repositorio.Actualizar(solicitud);
     }
 
@@ -51,10 +53,18 @@ public class SolicitudService(
         ClaimsPrincipal usuario,
         Solicitud solicitud)
     {
+        ValidarDatos(solicitud, true);
         var anterior = repositorio.Obtener(solicitud.IdSolicitud)
             ?? throw new ArgumentException("No se encontro la solicitud.");
 
-        repositorio.Actualizar(solicitud);
+        try
+        {
+            repositorio.Actualizar(solicitud);
+        }
+        catch (MySqlException error) when (error.Number == 1062)
+        {
+            throw new RegistroDuplicadoException("El consecutivo de oficio ya existe.");
+        }
         var actual = repositorio.Obtener(solicitud.IdSolicitud)
             ?? throw new InvalidOperationException("No se pudo recuperar la solicitud actualizada.");
 
@@ -160,6 +170,27 @@ public class SolicitudService(
     public IReadOnlyList<Solicitud> ListarParaReporte()
     {
         return repositorio.ListarParaReporte();
+    }
+
+    // Aplica los campos obligatorios tanto para Razor como para la API.
+    private void ValidarDatos(Solicitud solicitud, bool esEdicion)
+    {
+        if (string.IsNullOrWhiteSpace(solicitud.ConsecutivoOficio))
+            throw new ArgumentException("El consecutivo de oficio es obligatorio.");
+        if (string.IsNullOrWhiteSpace(solicitud.Titulo))
+            throw new ArgumentException("El titulo de la solicitud es obligatorio.");
+        ValidacionLongitud.Caracteres(solicitud.ConsecutivoOficio, 50, "El consecutivo de oficio");
+        ValidacionLongitud.Caracteres(solicitud.Titulo, 200, "El titulo de la solicitud");
+        ValidacionLongitud.Caracteres(solicitud.DocumentoRespuesta, 255, "El documento de respuesta");
+        ValidacionLongitud.Caracteres(solicitud.DocumentoInicio, 255, "El documento de inicio");
+        ValidacionLongitud.Texto(solicitud.Descripcion, "La descripcion");
+        ValidacionLongitud.Texto(solicitud.Observaciones, "Las observaciones");
+        if (solicitud.FechaIngreso == default)
+            throw new ArgumentException("La fecha de ingreso es obligatoria.");
+        if (solicitud.IdRepresentante.HasValue && representantes.Obtener(solicitud.IdRepresentante.Value) is null)
+            throw new ArgumentException("El representante seleccionado no existe.");
+        if (esEdicion && !repositorio.ListarEstados().Any(estado => estado.IdEstado == solicitud.IdEstado))
+            throw new ArgumentException("El estado seleccionado no existe.");
     }
 }
 

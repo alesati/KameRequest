@@ -13,6 +13,9 @@
 		<Compile Remove="KameRequest.Services\**\*.cs" />
 		<!-- El WS externo se guarda en esta solucion, pero se compila por separado. -->
 		<Compile Remove="ModuloExterno\**\*.cs" />
+		<Compile Remove="KameRequest.Api\**\*.cs" />
+		<Content Remove="KameRequest.Api\**" />
+		<None Remove="KameRequest.Api\**" />
 		<!-- Son proyectos independientes, no archivos de la aplicacion web. -->
 		<Content Remove="KameRequest.Entities\**" />
 		<Content Remove="KameRequest.Repository\**" />

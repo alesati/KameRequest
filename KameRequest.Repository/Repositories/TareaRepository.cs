@@ -46,6 +46,7 @@ public class TareaRepository(IDbConnectionFactory conexiones)
     public int Crear(TareaSolicitud tarea)
     {
         using var conexion = conexiones.CreateConnection();
+        conexion.Open();
         const string sql = """
             INSERT INTO Tareas (IdSolicitud, IdUsuario, Descripcion, Fecha, HorasInvertidas)
             VALUES (@IdSolicitud, @IdUsuario, @Descripcion, @Fecha, @HorasInvertidas);

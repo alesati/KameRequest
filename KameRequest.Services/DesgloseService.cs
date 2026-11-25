@@ -74,9 +74,15 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     // evita guardar valores en cero aunque la llamada no venga desde la pantalla
     private static void ValidarValores(DesgloseSolicitud desglose)
     {
-        if (desglose.Mes is < 1 or > 12 || desglose.Anio is < 1000 or > 9999
-            || desglose.Horas <= 0 || desglose.Monto <= 0 || desglose.PorcentajeCobro is <= 0 or > 100)
-            throw new ArgumentException("Las horas, el monto y el porcentaje de cobro deben ser mayores a 0.");
+        ValidacionLongitud.Texto(desglose.Observaciones, "Las observaciones");
+        if (desglose.Mes is < 1 or > 12)
+            throw new ArgumentException("El mes debe estar entre 1 y 12.");
+        if (desglose.Anio is < 1000 or > 9999)
+            throw new ArgumentException("El año debe estar entre 1000 y 9999.");
+        if (desglose.Horas <= 0 || desglose.Monto <= 0)
+            throw new ArgumentException("Las horas y el monto deben ser mayores a 0.");
+        if (desglose.PorcentajeCobro is <= 0 or > 100)
+            throw new ArgumentException("El porcentaje de cobro debe ser mayor a 0 y no superar 100%.");
     }
 
     // no permite que la suma de los periodos de cobro supere 100 por ciento

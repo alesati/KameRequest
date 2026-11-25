@@ -30,7 +30,7 @@
                         <td>@estado.Nombre</td>
                         <td class="text-nowrap">
                             <button type="button" class="btn btn-sm btn-edit" data-bs-toggle="modal" data-bs-target="#editarEstado-@estado.idEstado" @(estado.idEstado == 1 ? "disabled" : null)>Editar</button>
-                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#eliminarEstado-@estado.idEstado">Eliminar</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#eliminarEstado-@estado.idEstado" @(estado.idEstado == 1 ? "disabled" : null)>Eliminar</button>
 
                             <div class="modal fade" id="editarEstado-@estado.idEstado" tabindex="-1" aria-hidden="true">
                                 <div class="modal-dialog">

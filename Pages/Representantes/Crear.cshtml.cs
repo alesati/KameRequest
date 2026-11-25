@@ -19,7 +19,15 @@ public class CrearModel(IRepresentanteService representantes, IBitacoraService b
     {
         if (!ModelState.IsValid)
             return Page();
-        Representante.IdRepresentante = representantes.Crear(Representante);
+        try
+        {
+            Representante.IdRepresentante = representantes.Crear(Representante);
+        }
+        catch (ArgumentException error)
+        {
+            ModelState.AddModelError(string.Empty, error.Message);
+            return Page();
+        }
         bitacora.RegistrarCreacion(User, "representante", Representante);
         TempData["Mensaje"] = "El representante se creo correctamente.";
         return RedirectToPage("Index");

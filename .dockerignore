@@ -1,0 +1,13 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/*.user
+**/*.pubxml
+**/appsettings.json
+**/appsettings.*.json
+**/.env
+**/.env.*
+.git/
+ModuloExterno/
+Scripts/

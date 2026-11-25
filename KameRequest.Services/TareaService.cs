@@ -81,7 +81,10 @@ public class TareaService(TareaRepository repositorio) : ITareaService
     // valida los campos requeridos para una tarea de solicitud
     private static void ValidarValores(TareaSolicitud tarea)
     {
+        ValidacionLongitud.Texto(tarea.Descripcion, "La descripcion de la tarea");
         if (string.IsNullOrWhiteSpace(tarea.Descripcion) || tarea.HorasInvertidas < 0)
             throw new ArgumentException("Digite la descripcion y las horas invertidas.");
+        if (tarea.Fecha == default)
+            throw new ArgumentException("La fecha es obligatoria.");
     }
 }
