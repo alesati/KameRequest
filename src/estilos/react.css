@@ -1,0 +1,23 @@
+/* Solo lo que cambia al pasar de Razor a React. El diseño sigue en site.css. */
+
+/* Antes tareas y desgloses vivian en un iframe; ahora son un contenedor. */
+.gestion-contenido {
+    height: 100%;
+    min-height: 700px;
+    overflow-y: auto;
+    background: var(--fondo);
+}
+
+@media (max-width: 1199px) {
+    .gestion-contenido { min-height: calc(100dvh - 72px); }
+}
+
+/* Bootstrap usa su propio JavaScript para mostrar modales; aqui lo hace React. */
+.modal.show { display: block; }
+body.modal-abierto { overflow: hidden; }
+
+/* Mientras se envia o carga, el boton conserva su color en lugar del azul de Bootstrap. */
+.btn-primary:disabled,
+.btn-success:disabled { background: var(--naranja); border-color: var(--naranja); color: #fff; }
+.solicitudes-page .btn-success:disabled { background: var(--turquesa); border-color: var(--turquesa); }
+.btn-danger:disabled { background: #c84f75; border-color: #c84f75; }

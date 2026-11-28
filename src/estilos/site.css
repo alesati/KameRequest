@@ -1,0 +1,1183 @@
+:root {
+    --azul: #102D54;
+    --naranja: #FF8A24;
+    --turquesa: #10ADC0;
+    --rosa: #F49AB8;
+    --fondo: #F5F7FB;
+    --texto: #334155;
+    --borde: #DCE3EC;
+}
+
+html, body { min-height: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--texto); }
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: 245px; background: var(--azul); color: white; padding: 1.25rem; }
+.brand { display: flex; align-items: center; gap: .75rem; color: white; text-decoration: none; font-size: 1.25rem; font-weight: 700; }
+.brand img { width: 52px; height: 52px; object-fit: contain; background: white; border-radius: 50%; }
+.sidebar-nav { display: grid; gap: .4rem; margin-top: 2rem; }
+.sidebar-nav a { color: white; text-decoration: none; padding: .7rem .85rem; border-radius: .5rem; }
+.sidebar-nav a:hover { background: rgba(255,255,255,.14); }
+.main-area { flex: 1; min-width: 0; }
+.topbar { min-height: 72px; display: flex; align-items: center; justify-content: space-between; padding: .75rem 1.5rem; background: white; border-bottom: 1px solid var(--borde); }
+.user-info { display: flex; align-items: center; gap: .75rem; }
+.avatar { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--rosa); color: var(--azul); font-weight: 700; }
+.avatar svg { width: 23px; height: 23px; fill: currentColor; }
+.content { padding: 0 1rem; }
+.btn-primary { background: var(--naranja); border-color: var(--naranja); }
+.btn-primary:hover { background: #e97818; border-color: #e97818; }
+h1, h2, h3 { color: var(--azul); }
+.login-page { min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
+.login-card { width: min(420px, 100%); padding: 2rem; border: 1px solid var(--borde); border-radius: 1rem; background: white; box-shadow: 0 12px 35px rgba(16,45,84,.12); }
+.login-logo { display: block; width: 150px; margin: 0 auto 1rem; }
+
+@media (max-width: 768px) {
+    .app-shell { display: block; }
+    .sidebar { width: 100%; }
+    .sidebar-nav { grid-template-columns: repeat(2, 1fr); margin-top: 1rem; }
+    .topbar { padding: .75rem 1rem; }
+}
+
+.bienvenida {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+}
+
+.logo-bienvenida {
+    display: block;
+    width: min(260px, 70vw);
+    max-height: 260px;
+    object-fit: contain;
+    margin: 0 auto 1.5rem;
+}
+
+.bienvenida h1 {
+    margin: 0;
+    font-size: clamp(1.65rem, 4vw, 2.5rem);
+}
+
+@media (max-width: 768px) {
+    .content { padding: 0 .75rem; }
+    .bienvenida { min-height: auto; padding: 3rem 1rem; }
+    .logo-bienvenida { width: min(220px, 72vw); max-height: 220px; }
+}
+
+@media (max-width: 480px) {
+    .sidebar { padding: 1rem; }
+    .brand { font-size: 1.1rem; }
+    .brand img { width: 42px; height: 42px; }
+    .sidebar-nav { grid-template-columns: 1fr; }
+    .topbar { min-height: 62px; padding: .65rem .85rem; }
+    .user-info { gap: .5rem; font-size: .9rem; }
+    .avatar { width: 34px; height: 34px; }
+    .bienvenida { padding: 2rem .75rem; }
+    .logo-bienvenida { width: min(190px, 72vw); max-height: 190px; margin: 0 auto 1.25rem; }
+}
+
+
+.maintenance-list {
+    max-width: 680px;
+}
+
+.maintenance-list a {
+    display: grid;
+    gap: .2rem;
+    padding: 1rem;
+}
+
+.maintenance-list span {
+    color: #64748b;
+    font-size: .94rem;
+}
+
+@media (max-width: 768px) {
+    .sidebar { padding: 1rem; }
+    .sidebar-nav a { text-align: center; font-size: .94rem; }
+    .user-info { min-width: 0; }
+    .user-info > span:not(.avatar) {
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .table-responsive { -webkit-overflow-scrolling: touch; }
+    .pagination { flex-wrap: wrap; }
+}
+
+@media (max-width: 480px) {
+    .login-card { padding: 1.25rem; border-radius: .75rem; }
+    .login-logo { width: 125px; }
+    .topbar { justify-content: flex-end; }
+    .user-info > span:not(.avatar) { max-width: 105px; }
+    .user-info form .btn { padding-inline: .55rem; }
+    h1 { font-size: clamp(1.5rem, 8vw, 2rem); }
+}
+
+.sidebar {
+    width: 270px;
+    box-sizing: border-box;
+    padding: 1rem;
+    background: linear-gradient(180deg, #102D54 0%, #0c2342 100%);
+    box-shadow: 3px 0 14px rgba(16, 45, 84, .12);
+}
+
+.brand {
+    padding: .7rem;
+    border-radius: .85rem;
+    background: rgba(255, 255, 255, .08);
+}
+
+.brand img {
+    width: 46px;
+    height: 46px;
+}
+
+.sidebar-nav {
+    gap: .35rem;
+    margin-top: 1.5rem;
+}
+
+.menu-title {
+    margin: 0 .75rem .4rem;
+    color: rgba(255, 255, 255, .62);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .09em;
+}
+
+.sidebar-nav a {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    padding: .75rem .85rem;
+    border: 1px solid transparent;
+    color: rgba(255, 255, 255, .9);
+    font-weight: 500;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.sidebar-nav a:hover {
+    background: rgba(255, 255, 255, .11);
+    border-color: rgba(255, 255, 255, .1);
+    transform: translateX(2px);
+}
+
+.sidebar-nav a.active {
+    background: var(--naranja);
+    border-color: var(--naranja);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, .16);
+}
+
+.nav-icon {
+    width: 1.25rem;
+    display: inline-grid;
+    place-items: center;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.nav-icon svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.topbar {
+    box-sizing: border-box;
+    padding: .75rem 1.75rem;
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        padding: .85rem;
+    }
+
+    .sidebar-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-top: 1rem;
+    }
+
+    .menu-title { grid-column: 1 / -1; }
+    .sidebar-nav a { justify-content: center; gap: .5rem; }
+}
+
+@media (max-width: 480px) {
+    .sidebar-nav { grid-template-columns: 1fr; }
+    .sidebar-nav a { justify-content: flex-start; }
+}
+
+.sidebar {
+    width: 250px;
+    background: #263f78;
+    box-shadow: none;
+}
+
+.brand {
+    padding: .25rem 0 1.05rem;
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, .13);
+}
+
+.brand img {
+    width: 42px;
+    height: 42px;
+}
+
+.sidebar-nav {
+    display: block;
+    margin-top: .35rem;
+}
+
+.menu-title {
+    display: block;
+    margin: 1rem 0 .4rem;
+    padding-bottom: .35rem;
+    border-bottom: 1px solid rgba(255, 255, 255, .13);
+    color: rgba(255, 255, 255, .53);
+    font-size: .62rem;
+    letter-spacing: .03em;
+}
+
+.sidebar-nav .nav-link {
+    min-height: 42px;
+    padding: .7rem 0;
+    border: 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 0;
+    color: rgba(255, 255, 255, .85);
+    font-size: .86rem;
+}
+
+.sidebar-nav .nav-link:hover {
+    padding-left: .35rem;
+    background: transparent;
+    border-color: rgba(255, 255, 255, .13);
+    color: #fff;
+    transform: none;
+}
+
+.sidebar-nav .nav-link.active {
+    padding-left: .35rem;
+    background: rgba(255, 255, 255, .09);
+    border-color: rgba(255, 255, 255, .13);
+    border-left: 3px solid var(--turquesa);
+    box-shadow: none;
+}
+
+.nav-icon {
+    color: rgba(255, 255, 255, .65);
+    font-size: 1rem;
+}
+
+.nav-arrow {
+    margin-left: auto;
+    color: rgba(255, 255, 255, .72);
+    font-size: 1.4rem;
+    line-height: .8;
+}
+
+@media (max-width: 768px) {
+    .sidebar-nav { display: grid; }
+    .sidebar-nav .nav-link { padding: .7rem; border: 1px solid rgba(255, 255, 255, .13); border-radius: .4rem; }
+    .sidebar-nav .nav-link:hover, .sidebar-nav .nav-link.active { padding-left: .7rem; }
+}
+
+/* Colores propios para solicitudes, tareas, desgloses y reportes */
+.solicitudes-page .card,
+.reportes-page .card {
+    border: 1px solid var(--borde);
+    box-shadow: 0 5px 16px rgba(16, 45, 84, .07);
+}
+
+.solicitudes-page .card-header,
+.reportes-page .card-header,
+.solicitudes-page .modal-header {
+    background: var(--azul) !important;
+    color: #fff;
+}
+
+.solicitudes-page .btn-success,
+.solicitudes-page .btn-info,
+.reportes-page .btn-info {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: #fff;
+}
+
+.solicitudes-page .btn-warning {
+    background: var(--naranja);
+    border-color: var(--naranja);
+    color: #fff;
+}
+
+.solicitudes-page .btn-outline-primary {
+    border-color: var(--turquesa);
+    color: var(--turquesa);
+}
+
+.solicitudes-page .btn-outline-primary:hover {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: #fff;
+}
+
+.solicitudes-page .btn-outline-danger {
+    border-color: var(--rosa);
+    color: #b83662;
+}
+
+.solicitudes-page .btn-outline-danger:hover {
+    background: var(--rosa);
+    border-color: var(--rosa);
+    color: var(--azul);
+}
+
+.solicitudes-page .table > thead > tr > th,
+.reportes-page .table > thead > tr > th {
+    background: var(--azul) !important;
+    color: #fff;
+    border-color: var(--azul);
+}
+
+.solicitudes-page .table-secondary,
+.solicitudes-page .table-light,
+.reportes-page .table-secondary {
+    --bs-table-bg: #eef6f8;
+    --bs-table-striped-bg: #e6f2f5;
+    --bs-table-color: var(--texto);
+}
+
+.solicitudes-page .badge.bg-info {
+    background: var(--turquesa) !important;
+    color: #fff !important;
+}
+
+.solicitudes-page .table-warning {
+    --bs-table-bg: #fff1df;
+}
+
+.solicitudes-page .table-success {
+    --bs-table-bg: #e4f7f1;
+}
+
+.solicitudes-page .table-danger {
+    --bs-table-bg: #fde8ef;
+}
+
+.reportes-page .table-info {
+    --bs-table-bg: #dff5f8;
+    --bs-table-color: var(--azul);
+}
+
+@media (max-width: 576px) {
+    .solicitudes-page,
+    .reportes-page {
+        padding-inline: .75rem !important;
+    }
+
+    .solicitudes-page .card-header,
+    .reportes-page .card-header {
+        gap: .5rem;
+        flex-wrap: wrap;
+    }
+}
+
+.solicitudes-page .btn-danger {
+    background: #c84f75;
+    border-color: #c84f75;
+    color: #fff;
+}
+
+.solicitudes-page .btn-danger:hover {
+    background: #ad3d61;
+    border-color: #ad3d61;
+}
+
+.solicitudes-page .text-primary,
+.reportes-page .text-primary {
+    color: var(--turquesa) !important;
+}
+
+/* Ajustes visuales especificos de Tareas y Desglose */
+.solicitudes-page .bg-light {
+    background: #eef7f8 !important;
+    border-color: var(--borde) !important;
+}
+
+.solicitudes-page .card-header.bg-dark {
+    background: var(--azul) !important;
+}
+
+.solicitudes-page .modal-header.bg-success {
+    background: var(--turquesa) !important;
+}
+
+.solicitudes-page .modal-header.bg-primary {
+    background: var(--azul) !important;
+}
+
+.solicitudes-page .btn-success:hover,
+.solicitudes-page .btn-info:hover {
+    background: #0b92a2;
+    border-color: #0b92a2;
+    color: #fff;
+}
+
+.solicitudes-page .btn-warning:hover {
+    background: #e97818;
+    border-color: #e97818;
+    color: #fff;
+}
+
+.solicitudes-page .btn-secondary,
+.solicitudes-page .btn-outline-secondary {
+    border-color: var(--borde);
+    color: var(--texto);
+}
+
+.solicitudes-page .btn-secondary:hover,
+.solicitudes-page .btn-outline-secondary:hover {
+    background: var(--borde);
+    border-color: var(--borde);
+    color: var(--azul);
+}
+
+.solicitudes-page .table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-accent-bg: #f6fbfc;
+}
+
+.solicitudes-page .form-control:focus,
+.solicitudes-page .form-select:focus {
+    border-color: var(--turquesa);
+    box-shadow: 0 0 0 .2rem rgba(16, 173, 192, .16);
+}
+
+/* Paleta aplicada solamente a los modales de tareas y desgloses */
+#modalNuevaTarea .modal-content,
+#modalEditarTarea .modal-content,
+#modalNuevoDesglose .modal-content,
+#modalEditarDesglose .modal-content {
+    border: 1px solid var(--borde);
+    border-radius: .8rem;
+    overflow: hidden;
+}
+
+#modalNuevaTarea .modal-header,
+#modalNuevoDesglose .modal-header {
+    background: var(--turquesa) !important;
+    color: #fff;
+}
+
+#modalEditarTarea .modal-header,
+#modalEditarDesglose .modal-header {
+    background: var(--azul) !important;
+    color: #fff;
+}
+
+#modalNuevaTarea .modal-body,
+#modalEditarTarea .modal-body,
+#modalNuevoDesglose .modal-body,
+#modalEditarDesglose .modal-body {
+    background: #fff;
+}
+
+#modalNuevaTarea .modal-footer,
+#modalEditarTarea .modal-footer,
+#modalNuevoDesglose .modal-footer,
+#modalEditarDesglose .modal-footer {
+    background: var(--fondo);
+    border-top-color: var(--borde);
+}
+
+#modalNuevaTarea .btn-success,
+#modalNuevoDesglose .btn-success {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: #fff;
+}
+
+#modalEditarTarea .btn-primary,
+#modalEditarDesglose .btn-primary {
+    background: var(--naranja);
+    border-color: var(--naranja);
+    color: #fff;
+}
+
+#modalNuevaTarea .btn-secondary,
+#modalEditarTarea .btn-secondary,
+#modalNuevoDesglose .btn-secondary,
+#modalEditarDesglose .btn-secondary {
+    background: #fff;
+    border-color: var(--borde);
+    color: var(--texto);
+}
+
+/* Menu lateral responsive: estas reglas finales evitan choques entre los breakpoints anteriores */
+@media (max-width: 768px) {
+    .app-shell {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-height: auto;
+        padding: .85rem 1rem 1rem;
+    }
+
+    .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+        margin-top: .85rem;
+    }
+
+    .sidebar-nav .menu-title {
+        grid-column: 1 / -1;
+        margin: .65rem 0 0;
+        padding: .15rem 0 .4rem;
+    }
+
+    .sidebar-nav .nav-link {
+        min-height: 48px;
+        padding: .7rem .8rem;
+        border: 1px solid rgba(255, 255, 255, .16);
+        border-radius: .45rem;
+        white-space: normal;
+    }
+
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+        padding-left: .8rem;
+    }
+
+    .sidebar-nav .nav-arrow {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .sidebar {
+        padding: .75rem;
+    }
+
+    .brand {
+        justify-content: center;
+    }
+
+    .sidebar-nav {
+        grid-template-columns: 1fr;
+        gap: .35rem;
+    }
+
+    .sidebar-nav .nav-link {
+        justify-content: flex-start;
+        min-height: 44px;
+    }
+}
+
+/* En tablet y telefono el menu se abre desde el boton superior */
+.menu-toggle,
+.menu-backdrop {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .app-shell {
+        display: block;
+    }
+
+    .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 1050;
+        width: min(290px, 82vw);
+        height: 100dvh;
+        padding: 1rem;
+        overflow-y: auto;
+        transform: translateX(-105%);
+        transition: transform .25s ease;
+        box-shadow: 8px 0 24px rgba(16, 45, 84, .25);
+    }
+
+    .sidebar.menu-open {
+        transform: translateX(0);
+    }
+
+    .menu-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1040;
+        width: 100%;
+        border: 0;
+        background: rgba(15, 23, 42, .42);
+    }
+
+    body.menu-activo .menu-backdrop {
+        display: block;
+    }
+
+    body.menu-activo {
+        overflow: hidden;
+    }
+
+    .sidebar-nav {
+        display: block;
+        margin-top: .75rem;
+    }
+
+    .sidebar-nav .menu-title {
+        display: block;
+        margin: 1rem 0 .35rem;
+    }
+
+    .sidebar-nav .nav-link {
+        justify-content: flex-start;
+        min-height: 44px;
+        margin-bottom: .25rem;
+        padding: .7rem .75rem;
+        border: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, .13);
+        border-radius: 0;
+    }
+
+    .sidebar-nav .nav-link:hover,
+    .sidebar-nav .nav-link.active {
+        padding-left: 1rem;
+    }
+
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: .45rem;
+        padding: .45rem .7rem;
+        border: 1px solid var(--borde);
+        border-radius: .45rem;
+        background: #fff;
+        color: var(--azul);
+        font-size: .9rem;
+        font-weight: 600;
+    }
+
+    .menu-toggle svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+    }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 1030;
+        justify-content: space-between;
+        padding: .7rem 1rem;
+    }
+}
+
+/* En computadora el usuario se conserva alineado a la derecha */
+@media (min-width: 769px) {
+    .topbar {
+        justify-content: flex-end;
+    }
+}
+
+/* Linea grafica comun para listados, formularios y modales */
+.content .container,
+.content .container-fluid {
+    max-width: 1440px;
+}
+
+.app-page h1 {
+    margin: 0;
+    font-size: clamp(1.55rem, 2.8vw, 2rem);
+    font-weight: 700;
+    color: var(--azul);
+}
+
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.content .alert {
+    border: 0;
+    border-left: 4px solid currentColor;
+    border-radius: .65rem;
+    box-shadow: 0 3px 10px rgba(16, 45, 84, .06);
+}
+
+.content .table-responsive {
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: .8rem;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(16, 45, 84, .06);
+}
+
+.content .table {
+    margin-bottom: 0;
+    --bs-table-striped-bg: #f7fafc;
+    --bs-table-hover-bg: #eef7f8;
+}
+
+.content .table > thead > tr > th {
+    padding: .85rem .8rem;
+    border-color: var(--azul);
+    background: var(--azul);
+    color: #fff;
+    font-size: .79rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+    vertical-align: middle;
+}
+
+.content .table > tbody > tr > td {
+    padding: .8rem;
+    border-color: var(--borde);
+    color: var(--texto);
+    vertical-align: middle;
+}
+
+.btn {
+    border-radius: .48rem;
+    font-weight: 600;
+}
+
+.btn-primary,
+.btn-success {
+    background: var(--naranja);
+    border-color: var(--naranja);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-primary:focus,
+.btn-success:focus {
+    background: #e97818;
+    border-color: #e97818;
+    color: #fff;
+}
+
+.btn-info {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: #fff;
+}
+
+.btn-info:hover,
+.btn-info:focus {
+    background: #0b92a2;
+    border-color: #0b92a2;
+    color: #fff;
+}
+
+.btn-outline-primary {
+    border-color: var(--turquesa);
+    color: #087d8c;
+}
+
+.btn-outline-primary:hover {
+    background: var(--turquesa);
+    border-color: var(--turquesa);
+    color: #fff;
+}
+
+.btn-danger {
+    background: #c84f75;
+    border-color: #c84f75;
+}
+
+.btn-danger:hover,
+.btn-danger:focus {
+    background: #ad3d61;
+    border-color: #ad3d61;
+}
+
+.btn-outline-danger {
+    border-color: #c84f75;
+    color: #b13f64;
+}
+
+.btn-outline-danger:hover {
+    background: #c84f75;
+    border-color: #c84f75;
+    color: #fff;
+}
+
+.btn-outline-secondary,
+.btn-secondary {
+    border-color: var(--borde);
+    color: var(--texto);
+    background: #fff;
+}
+
+.btn-outline-secondary:hover,
+.btn-secondary:hover {
+    border-color: var(--borde);
+    background: var(--borde);
+    color: var(--azul);
+}
+
+.form-control,
+.form-select {
+    border-color: var(--borde);
+    color: var(--texto);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--turquesa);
+    box-shadow: 0 0 0 .2rem rgba(16, 173, 192, .16);
+}
+
+.modal-content {
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: .85rem;
+    box-shadow: 0 18px 42px rgba(16, 45, 84, .22);
+}
+
+.modal-header {
+    border-bottom: 0;
+    background: var(--azul) !important;
+    color: #fff;
+}
+
+.modal-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+.modal-body {
+    padding: 1.35rem;
+}
+
+.modal-footer {
+    border-top-color: var(--borde);
+    background: var(--fondo);
+}
+
+.pagination {
+    margin-top: 1rem;
+    gap: .25rem;
+}
+
+.page-link {
+    border: 1px solid var(--borde);
+    border-radius: .4rem;
+    color: var(--azul);
+}
+
+.page-item.active .page-link {
+    border-color: var(--naranja);
+    background: var(--naranja);
+}
+
+@media (max-width: 576px) {
+    .page-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .page-header-actions {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+
+    .page-header-actions .btn {
+        width: 100%;
+    }
+
+    .content .table > thead > tr > th,
+    .content .table > tbody > tr > td {
+        padding: .65rem;
+    }
+
+    .modal-dialog {
+        margin: .75rem;
+    }
+}
+
+/* Tareas y desgloses se muestran dentro de un modal desde solicitudes */
+.gestion-modal .modal-dialog {
+    width: min(1420px, calc(100% - 2rem));
+    max-width: 1420px;
+    height: min(880px, calc(100dvh - 2rem));
+}
+
+.gestion-modal .modal-content,
+.gestion-modal .modal-body {
+    min-height: 0;
+}
+
+.gestion-modal iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 700px;
+    border: 0;
+    background: var(--fondo);
+}
+
+.modal-page .volver-solicitudes {
+    display: none;
+}
+
+.modal-page .solicitudes-page {
+    margin-top: 0 !important;
+    padding-top: 1rem;
+}
+
+.modal-page .solicitudes-page .container-fluid {
+    padding-inline: 1rem !important;
+}
+
+@media (max-width: 1199px) {
+    .gestion-modal .modal-dialog { width: 100%; height: 100dvh; }
+    .gestion-modal iframe { min-height: calc(100dvh - 72px); }
+}
+
+/* Editar es una accion secundaria: borde azul marino, sin repetir el turquesa */
+.btn-edit {
+    border: 1px solid var(--azul);
+    background: #fff;
+    color: var(--azul);
+}
+
+.btn-edit:hover,
+.btn-edit:focus {
+    border-color: var(--azul);
+    background: var(--azul);
+    color: #fff;
+}
+
+/* El titulo del modal siempre se ve sobre la cabecera azul */
+.modal-header .modal-title {
+    color: #fff !important;
+}
+
+/* Editar mantiene un estilo de contorno, como eliminar */
+.btn-edit {
+    border: 1px solid var(--azul) !important;
+    background: #fff !important;
+    color: var(--azul) !important;
+}
+
+.btn-edit:hover,
+.btn-edit:focus {
+    border-color: var(--azul) !important;
+    background: var(--azul) !important;
+    color: #fff !important;
+}
+
+/* Editar usa contorno naranja para diferenciarse de eliminar y de tareas */
+.btn-edit {
+    border: 1px solid var(--naranja) !important;
+    background: transparent !important;
+    color: #c65f0b !important;
+}
+
+.btn-edit:hover,
+.btn-edit:focus {
+    border-color: var(--naranja) !important;
+    background: var(--naranja) !important;
+    color: #fff !important;
+}
+
+/* Editar usa el azul del sistema con el mismo estilo de contorno que eliminar */
+.btn-edit {
+    border: 1px solid var(--azul) !important;
+    background: transparent !important;
+    color: var(--azul) !important;
+}
+
+.btn-edit:hover,
+.btn-edit:focus {
+    border-color: var(--azul) !important;
+    background: var(--azul) !important;
+    color: #fff !important;
+}
+
+/* Dentro del modal principal los formularios se muestran en linea, sin modales anidados */
+.modal-page .modal.modal-inline-active {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+    opacity: 1 !important;
+}
+
+.modal-page .modal-inline-active .modal-dialog {
+    width: auto;
+    max-width: none;
+    margin: 1rem 0;
+    transform: none;
+}
+
+.modal-page .modal-inline-active .modal-content {
+    box-shadow: 0 5px 16px rgba(16, 45, 84, .12);
+}
+
+/* En tareas y desgloses se mantiene una sola ventana: el formulario sustituye el listado */
+.modal-page.gestion-form-activa .gestion-listado {
+    display: none;
+}
+
+.modal-page .modal.modal-inline-active {
+    margin: 0;
+    padding: 1rem;
+}
+
+.modal-page .modal-inline-active .modal-dialog {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.modal-page .modal-inline-active .modal-header {
+    border-radius: .75rem .75rem 0 0;
+}
+
+/* Formularios de tareas y desgloses dentro del contenido del mismo modal */
+.gestion-formulario {
+    padding: 1rem;
+}
+
+.gestion-formulario-dialog {
+    width: min(900px, 100%);
+    margin: 0 auto;
+}
+
+.gestion-formulario-content {
+    overflow: hidden;
+    border: 1px solid var(--borde);
+    border-radius: .8rem;
+    background: #fff;
+    box-shadow: 0 5px 16px rgba(16, 45, 84, .12);
+}
+
+.gestion-formulario-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    background: var(--azul) !important;
+    color: #fff;
+}
+
+.gestion-formulario-header .modal-title {
+    color: #fff !important;
+}
+
+.gestion-formulario-body {
+    padding: 1.25rem;
+}
+
+.gestion-formulario-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--borde);
+    background: var(--fondo);
+}
+
+.gestion-formulario-header .btn-close {
+    filter: brightness(0) invert(1);
+}
+
+/* El formulario se abre arriba y la tabla se mantiene visible debajo */
+.gestion-listado {
+    display: flex;
+    flex-direction: column;
+}
+
+.gestion-listado .gestion-tabla {
+    order: 2;
+}
+
+.gestion-listado .gestion-formulario {
+    order: 1;
+    padding: 0 0 1rem;
+}
+
+.gestion-formulario-dialog {
+    width: 100%;
+    max-width: none;
+}
+
+.gestion-formulario-content {
+    border: 1px solid #0d6efd;
+    border-radius: .5rem;
+    box-shadow: none;
+}
+
+.gestion-formulario-header {
+    background: #fff !important;
+    color: var(--texto);
+    border-bottom: 0;
+}
+
+.gestion-formulario-header .modal-title {
+    color: var(--texto) !important;
+    font-weight: 600;
+}
+
+.gestion-formulario-header .btn-close {
+    filter: none;
+}
+
+.gestion-formulario .btn-success,
+.gestion-formulario .btn-primary {
+    background: var(--naranja) !important;
+    border-color: var(--naranja) !important;
+    color: #fff !important;
+}
+
+/* Modal de crear y editar solicitudes: cuerpo con scroll y pie siempre visible */
+.modal-solicitud-form .modal-dialog {
+    width: min(1100px, calc(100% - 2rem));
+    max-width: 1100px;
+    height: min(860px, calc(100dvh - 2rem));
+    margin: 1rem auto;
+}
+
+.modal-solicitud-form .modal-content,
+.modal-solicitud-form form {
+    height: 100%;
+    min-height: 0;
+}
+
+.modal-solicitud-form .modal-body {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.modal-solicitud-form .modal-header,
+.modal-solicitud-form .modal-footer {
+    flex-shrink: 0;
+}
+
+@media (max-width: 576px) {
+    .modal-solicitud-form .modal-dialog {
+        width: calc(100% - 1rem);
+        height: calc(100dvh - 1rem);
+        margin: .5rem auto;
+    }
+}
