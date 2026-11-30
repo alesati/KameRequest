@@ -21,7 +21,13 @@ public static class AutenticacionEndpoints
             if (resultado != ResultadoAcceso.Correcto || usuario is null)
             {
                 bitacora.RegistrarSistema($"Intento fallido de inicio de sesion. Resultado: {resultado}");
-                return Results.Unauthorized();
+                var mensaje = resultado switch
+                {
+                    ResultadoAcceso.UsuarioBloqueado => "El usuario se encuentra bloqueado.",
+                    ResultadoAcceso.UsuarioInactivo => "El usuario se encuentra inactivo.",
+                    _ => "Usuario y/o contraseña incorrectos."
+                };
+                return Results.Json(new { mensaje }, statusCode: StatusCodes.Status401Unauthorized);
             }
 
             bitacora.Registrar(usuario.IdUsuario, "Inicio de sesion exitoso.");
