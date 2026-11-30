@@ -54,7 +54,9 @@ export async function api(ruta, { metodo = 'GET', cuerpo, signal } = {}) {
   if (!respuesta.ok) {
     const porDefecto = respuesta.status === 404
       ? 'No se encontró el registro solicitado.'
-      : 'No fue posible completar la solicitud.'
+      : respuesta.status === 401 && ruta === '/api/autenticacion/sesion'
+        ? 'Usuario y/o contraseña incorrectos.'
+        : 'No fue posible completar la solicitud.'
     throw new ErrorApi(datos?.mensaje ?? porDefecto, respuesta.status)
   }
   return datos

@@ -20,8 +20,7 @@ export default function IniciarSesion({ avisoSesion }) {
         guardarSesion(sesion)
         navegar('/', { reemplazar: true })
       } catch (fallo) {
-        // La API responde 401 sin indicar si la cuenta esta bloqueada o inactiva.
-        if (fallo.estado === 401) throw new Error('Usuario y/o contraseña incorrectos.')
+        if (fallo.estado === 401) throw fallo
         if (fallo.estado === 400) throw fallo
         throw new Error('No fue posible iniciar sesion, revise la conexion con el servidor')
       }
