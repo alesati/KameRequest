@@ -90,35 +90,39 @@ builder.Services.AddCors(options => options.AddPolicy("React", policy =>
 
 var app = builder.Build();
 // Guarda los errores tecnicos y devuelve un mensaje general al cliente.
-app.UseExceptionHandler(error => error.Run(async contexto =>
+app.UseExceptionHandler(new ExceptionHandlerOptions
 {
-    var excepcion = contexto.Features.Get<IExceptionHandlerFeature>()?.Error;
-    if (excepcion is ValidacionException validacion)
+    AllowStatusCode404Response = true,
+    ExceptionHandler = async contexto =>
     {
-        contexto.Response.StatusCode = StatusCodes.Status400BadRequest;
-        await contexto.Response.WriteAsJsonAsync(new { mensaje = validacion.Message });
-        return;
-    }
-    if (excepcion is RecursoNoEncontradoException)
-    {
-        contexto.Response.StatusCode = StatusCodes.Status404NotFound;
-        return;
-    }
-    if (excepcion is not null)
-    {
-        try
+        var excepcion = contexto.Features.Get<IExceptionHandlerFeature>()?.Error;
+        if (excepcion is ValidacionException validacion)
         {
-            contexto.RequestServices.GetRequiredService<IBitacoraService>()
-                .RegistrarErrorTecnico(contexto.User, contexto.Request.Path, excepcion);
+            contexto.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await contexto.Response.WriteAsJsonAsync(new { mensaje = validacion.Message });
+            return;
         }
-        catch (Exception falloBitacora)
+        if (excepcion is RecursoNoEncontradoException)
         {
-            app.Logger.LogError(falloBitacora, "No se pudo registrar el error tecnico en bitacora.");
+            contexto.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
         }
+        if (excepcion is not null)
+        {
+            try
+            {
+                contexto.RequestServices.GetRequiredService<IBitacoraService>()
+                    .RegistrarErrorTecnico(contexto.User, contexto.Request.Path, excepcion);
+            }
+            catch (Exception falloBitacora)
+            {
+                app.Logger.LogError(falloBitacora, "No se pudo registrar el error tecnico en bitacora.");
+            }
+        }
+        contexto.Response.StatusCode = StatusCodes.Status500InternalServerError;
+        await contexto.Response.WriteAsJsonAsync(new { mensaje = "No fue posible completar la solicitud." });
     }
-    contexto.Response.StatusCode = StatusCodes.Status500InternalServerError;
-    await contexto.Response.WriteAsJsonAsync(new { mensaje = "No fue posible completar la solicitud." });
-}));
+});
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
