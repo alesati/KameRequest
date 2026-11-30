@@ -13,6 +13,7 @@ namespace KameRequest.Services;
 public enum ResultadoAcceso
 {
     Correcto,
+    DatosIncompletos,
     CredencialesInvalidas,
     UsuarioInactivo,
     UsuarioBloqueado
@@ -24,6 +25,7 @@ public class UsuarioService(
     UsuarioRepository usuarios) : IUsuarioService
 {
     public const string ErrorDuplicado = "El nombre de usuario o correo ya existe";
+    public const string ErrorAutoEliminacion = "No puede eliminar el usuario con el que inicio sesion.";
     // crea el administrador solo si la base de datos aun no tiene usuarios
     public void CrearAdministradorInicialSiHaceFalta()
     {
@@ -47,6 +49,10 @@ public class UsuarioService(
     // revisa credenciales, estado e intentos antes de permitir el acceso
     public ResultadoAcceso ValidarAcceso(InicioSesion datos, out Usuario? usuario)
     {
+        usuario = null;
+        if (string.IsNullOrWhiteSpace(datos.NombreUsuario) || string.IsNullOrWhiteSpace(datos.Contrasena))
+            return ResultadoAcceso.DatosIncompletos;
+
         usuario = usuarios.ObtenerPorNombre(datos.NombreUsuario);
 
         if (usuario is null)
@@ -80,6 +86,20 @@ public class UsuarioService(
         return ResultadoAcceso.CredencialesInvalidas;
     }
 
+    public string MensajeAcceso(ResultadoAcceso resultado) => resultado switch
+    {
+        ResultadoAcceso.DatosIncompletos => "Digite el usuario y la contraseña.",
+        ResultadoAcceso.UsuarioBloqueado => "El usuario se encuentra bloqueado.",
+        ResultadoAcceso.UsuarioInactivo => "El usuario se encuentra inactivo.",
+        _ => "Usuario y/o contraseña incorrectos."
+    };
+
+    public bool SesionValida(int idUsuario, string? tipoUsuario)
+    {
+        var usuario = ObtenerUsuario(idUsuario);
+        return usuario is not null && usuario.Estado == "Activo" && usuario.TipoUsuario == tipoUsuario;
+    }
+
     public int ContarUsuarios()
     {
         return usuarios.Contar();
@@ -88,6 +108,7 @@ public class UsuarioService(
     // recibe pagina y tamaño para no cargar todos los usuarios a la vez
     public IEnumerable<Usuario> ListarUsuarios(int pagina, int tamanoPagina)
     {
+        ValidacionPaginacion.Validar(pagina, tamanoPagina, 10);
         return usuarios.Listar(pagina, tamanoPagina);
     }
 
@@ -104,6 +125,7 @@ public class UsuarioService(
     // valida que la contraseña y los datos unicos sean correctos antes de guardar
     public bool CrearUsuario(UsuarioFormulario datos, out string? error)
     {
+        datos.Estado = "Activo";
         if (!ValidarDatos(datos, out error))
             return false;
         // los usuarios creados desde mantenimiento usan el tipo normal del sistema
@@ -143,8 +165,6 @@ public class UsuarioService(
     // actualiza los datos del usuario y cifra de nuevo solo si se cambio la contraseña
     public bool ActualizarUsuario(UsuarioFormulario datos, out string? error)
     {
-        if (!ValidarDatos(datos, out error))
-            return false;
         var usuarioActual = usuarios.ObtenerFormulario(datos.IdUsuario);
         if (usuarioActual is null)
         {
@@ -154,6 +174,9 @@ public class UsuarioService(
 
         // el tipo se conserva internamente y no se modifica desde la pantalla
         datos.TipoUsuario = usuarioActual.TipoUsuario;
+        datos.Estado = usuarioActual.Estado;
+        if (!ValidarDatos(datos, out error))
+            return false;
 
         if (usuarios.ExisteDuplicado(datos, true))
         {
@@ -188,8 +211,14 @@ public class UsuarioService(
     }
 
     // valida el estado antes de actualizarlo en la base
-    public bool CambiarEstadoUsuario(int idUsuario, string estado, out string? error)
+    public bool CambiarEstadoUsuario(int idUsuario, string estado, int idUsuarioActual, out string? error)
     {
+        if (idUsuario == idUsuarioActual && estado != "Activo")
+        {
+            error = "No puede desactivar su propia cuenta.";
+            return false;
+        }
+
         var estadosPermitidos = new[] { "Activo", "Inactivo", "Bloqueado" };
         if (!estadosPermitidos.Contains(estado))
         {
@@ -230,8 +259,14 @@ public class UsuarioService(
     }
 
     // captura la llave foranea para dar un mensaje claro al usuario
-    public bool EliminarUsuario(int idUsuario, out string? error)
+    public bool EliminarUsuario(int idUsuario, int idUsuarioActual, out string? error)
     {
+        if (idUsuario == idUsuarioActual)
+        {
+            error = ErrorAutoEliminacion;
+            return false;
+        }
+
         try
         {
             var eliminados = usuarios.Eliminar(idUsuario);

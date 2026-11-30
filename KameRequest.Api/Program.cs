@@ -41,6 +41,7 @@ builder.Services.AddScoped<ITareaService, TareaService>();
 builder.Services.AddScoped<IEstadoService, EstadoService>();
 builder.Services.AddScoped<IReporteService, ReporteService>();
 builder.Services.AddScoped<IBitacoraService, BitacoraService>();
+builder.Services.AddScoped<OperacionesConBitacoraService>();
 builder.Services.AddScoped<INotificacionesCorreoService, NotificacionesDesactivadas>();
 builder.Services.AddScoped<IVencimientoService, VencimientoService>();
 
@@ -66,8 +67,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             var id = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
             var rol = context.Principal?.FindFirstValue(ClaimTypes.Role);
             var usuarios = context.HttpContext.RequestServices.GetRequiredService<IUsuarioService>();
-            var usuario = int.TryParse(id, out var numero) ? usuarios.ObtenerUsuario(numero) : null;
-            if (usuario is null || usuario.Estado != "Activo" || usuario.TipoUsuario != rol)
+            if (!int.TryParse(id, out var numero) || !usuarios.SesionValida(numero, rol))
                 context.Fail("La cuenta no esta disponible.");
             return Task.CompletedTask;
         }
@@ -92,6 +92,17 @@ var app = builder.Build();
 app.UseExceptionHandler(error => error.Run(async contexto =>
 {
     var excepcion = contexto.Features.Get<IExceptionHandlerFeature>()?.Error;
+    if (excepcion is ValidacionException validacion)
+    {
+        contexto.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await contexto.Response.WriteAsJsonAsync(new { mensaje = validacion.Message });
+        return;
+    }
+    if (excepcion is RecursoNoEncontradoException)
+    {
+        contexto.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
     if (excepcion is not null)
     {
         try
@@ -119,23 +130,11 @@ app.UseAuthorization();
 app.Use(async (contexto, siguiente) =>
 {
     await siguiente();
-    if (!HttpMethods.IsGet(contexto.Request.Method) || contexto.User.Identity?.IsAuthenticated != true
-        || contexto.Response.StatusCode is < 200 or >= 300 || contexto.GetEndpoint() is null)
-        return;
-
-    var ruta = contexto.Request.Path.Value ?? string.Empty;
-    string? elemento = ruta.StartsWith("/api/solicitudes", StringComparison.OrdinalIgnoreCase)
-        ? ruta.Contains("/desgloses", StringComparison.OrdinalIgnoreCase) ? "desgloses" :
-          ruta.Contains("/tareas", StringComparison.OrdinalIgnoreCase) ? "tareas" : "solicitudes"
-        : ruta.StartsWith("/api/representantes", StringComparison.OrdinalIgnoreCase) ? "representantes"
-        : ruta.StartsWith("/api/estados", StringComparison.OrdinalIgnoreCase) ? "estados"
-        : ruta.StartsWith("/api/usuarios", StringComparison.OrdinalIgnoreCase) ? "usuarios"
-        : null;
-    if (elemento is null) return;
-
     try
     {
-        contexto.RequestServices.GetRequiredService<IBitacoraService>().RegistrarConsulta(contexto.User, elemento);
+        contexto.RequestServices.GetRequiredService<IBitacoraService>().RegistrarConsultaHttp(
+            contexto.User, contexto.Request.Method, contexto.Request.Path.Value ?? string.Empty,
+            contexto.Response.StatusCode, contexto.GetEndpoint() is not null);
     }
     catch (Exception errorBitacora)
     {

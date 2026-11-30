@@ -13,8 +13,6 @@ public static class MantenimientoEndpoints
         var representantes = routes.MapGroup("/api/representantes").WithTags("Representantes").RequireAuthorization();
         representantes.MapGet("/pagina", (IRepresentanteService servicio, int pagina = 1, int tamano = 10) =>
         {
-            if (!PaginacionValida(pagina, tamano))
-                return Results.BadRequest(new { mensaje = "Indique una pagina valida y un tamaño entre 1 y 10." });
             return Results.Ok(new { datos = servicio.ObtenerPagina(pagina, tamano), pagina, tamano, total = servicio.Contar() });
         });
         representantes.MapGet("/{id:int}", (int id, IRepresentanteService servicio) =>
@@ -22,33 +20,30 @@ public static class MantenimientoEndpoints
             var dato = servicio.Obtener(id);
             return dato is null ? Results.NotFound() : Results.Ok(dato);
         });
-        representantes.MapPost("/", (DatosRepresentante datos, IRepresentanteService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        representantes.MapPost("/", (DatosRepresentante datos, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var representante = new Representante { Nombre = datos.Nombre, Email = datos.Email };
-            try { representante.IdRepresentante = servicio.Crear(representante); }
+            try { operaciones.CrearRepresentante(usuario, representante); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
-            bitacora.RegistrarCreacion(usuario, "representante", representante);
             return Results.Created($"/api/representantes/{representante.IdRepresentante}", representante);
         });
-        representantes.MapPut("/{id:int}", (int id, DatosRepresentante datos, IRepresentanteService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        representantes.MapPut("/{id:int}", (int id, DatosRepresentante datos, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.Obtener(id);
             if (anterior is null) return Results.NotFound();
             var representante = new Representante { IdRepresentante = id, Nombre = datos.Nombre, Email = datos.Email };
-            try { servicio.Actualizar(representante); }
+            try { operaciones.ActualizarRepresentante(usuario, anterior, representante); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
-            bitacora.RegistrarActualizacion(usuario, "representante", anterior, representante);
             return Results.Ok(representante);
         });
-        representantes.MapDelete("/{id:int}", (int id, IRepresentanteService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        representantes.MapDelete("/{id:int}", (int id, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             try
             {
-                var eliminado = servicio.EliminarSeguro(id);
+                var eliminado = operaciones.EliminarRepresentante(usuario, id);
                 if (eliminado is null) return Results.NotFound();
-                bitacora.RegistrarEliminacion(usuario, "representante", eliminado);
                 return Results.NoContent();
             }
             catch (InvalidOperationException error) { return Results.Conflict(new { mensaje = error.Message }); }
@@ -57,8 +52,6 @@ public static class MantenimientoEndpoints
         var estados = routes.MapGroup("/api/estados").WithTags("Estados").RequireAuthorization();
         estados.MapGet("/pagina", (IEstadoService servicio, int pagina = 1, int tamano = 10) =>
         {
-            if (!PaginacionValida(pagina, tamano))
-                return Results.BadRequest(new { mensaje = "Indique una pagina valida y un tamaño entre 1 y 10." });
             return Results.Ok(new { datos = servicio.ObtenerPagina(pagina, tamano), pagina, tamano, total = servicio.Contar() });
         });
         estados.MapGet("/{id:int}", (int id, IEstadoService servicio) =>
@@ -66,41 +59,36 @@ public static class MantenimientoEndpoints
             var dato = servicio.Obtener(id);
             return dato is null ? Results.NotFound() : Results.Ok(dato);
         });
-        estados.MapPost("/", (DatosEstado datos, IEstadoService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        estados.MapPost("/", (DatosEstado datos, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var estado = new Estado { Nombre = datos.Nombre };
-            try { estado.idEstado = servicio.Crear(estado); }
+            try { operaciones.CrearEstado(usuario, estado); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
-            bitacora.RegistrarCreacion(usuario, "estado", estado);
             return Results.Created($"/api/estados/{estado.idEstado}", estado);
         });
-        estados.MapPut("/{id:int}", (int id, DatosEstado datos, IEstadoService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        estados.MapPut("/{id:int}", (int id, DatosEstado datos, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.Obtener(id);
             if (anterior is null) return Results.NotFound();
             var estado = new Estado { idEstado = id, Nombre = datos.Nombre };
-            try { servicio.Actualizar(estado); }
+            try { operaciones.ActualizarEstado(usuario, anterior, estado); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
-            bitacora.RegistrarActualizacion(usuario, "estado", anterior, estado);
             return Results.Ok(estado);
         });
-        estados.MapDelete("/{id:int}", (int id, IEstadoService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        estados.MapDelete("/{id:int}", (int id, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             try
             {
-                var eliminado = servicio.EliminarSeguro(id);
+                var eliminado = operaciones.EliminarEstado(usuario, id);
                 if (eliminado is null) return Results.NotFound();
-                bitacora.RegistrarEliminacion(usuario, "estado", eliminado);
                 return Results.NoContent();
             }
             catch (InvalidOperationException error) { return Results.Conflict(new { mensaje = error.Message }); }
         });
     }
 
-    private static bool PaginacionValida(int pagina, int tamano) =>
-        pagina >= 1 && tamano is >= 1 and <= 10 && (long)(pagina - 1) * tamano <= int.MaxValue;
 }
 
 // Datos editables de un representante.

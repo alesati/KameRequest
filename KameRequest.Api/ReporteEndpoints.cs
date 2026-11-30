@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using KameRequest.Services;
 using KameRequest.Services.Abstract;
 
 namespace KameRequest.Api;
@@ -23,43 +24,29 @@ public static class ReporteEndpoints
             })));
 
         grupo.MapGet("/tareas-por-usuario", (string nombreUsuario, int mes, int anio,
-            IReporteService reportes, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+            IReporteService reportes, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            if (string.IsNullOrWhiteSpace(nombreUsuario) || !PeriodoValido(mes, anio))
-                return Results.BadRequest(new { mensaje = "Indique el usuario y un periodo valido." });
-            var datos = reportes.TareasPorUsuario(nombreUsuario, mes, anio);
-            bitacora.RegistrarConsulta(usuario, "reporte de tareas por usuario");
-            return Results.Ok(new { datos, totalHoras = datos.Sum(tarea => tarea.HorasInvertidas) });
+            var datos = operaciones.ReporteTareasUsuario(usuario, nombreUsuario, mes, anio);
+            return Results.Ok(new { datos, totalHoras = reportes.TotalHoras(datos) });
         });
 
         grupo.MapGet("/tareas-por-solicitud", (int idSolicitud, int mes, int anio,
-            ISolicitudService solicitudes, IReporteService reportes, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+            IReporteService reportes, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            if (idSolicitud <= 0 || !PeriodoValido(mes, anio))
-                return Results.BadRequest(new { mensaje = "Indique la solicitud y un periodo valido." });
-            var solicitud = solicitudes.Obtener(idSolicitud);
-            if (solicitud is null)
-                return Results.NotFound();
-            var datos = reportes.TareasPorSolicitud(idSolicitud, mes, anio);
-            bitacora.RegistrarConsulta(usuario, "reporte de tareas por solicitud");
+            var (solicitud, datos) = operaciones.ReporteTareasSolicitud(usuario, idSolicitud, mes, anio);
             return Results.Ok(new
             {
                 solicitud = new { solicitud.IdSolicitud, solicitud.ConsecutivoOficio, solicitud.Titulo },
                 datos,
-                totalHoras = datos.Sum(tarea => tarea.HorasInvertidas)
+                totalHoras = reportes.TotalHoras(datos)
             });
         });
 
         // Los totales corresponden a todo el mes, no solo a la pagina consultada.
         grupo.MapGet("/facturacion-mensual", (int mes, int anio,
-            IReporteService reportes, IBitacoraService bitacora, ClaimsPrincipal usuario, int pagina = 1, int tamano = 10) =>
+            IReporteService reportes, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario, int pagina = 1, int tamano = 10) =>
         {
-            if (!PeriodoValido(mes, anio) || pagina < 1 || tamano is < 1 or > 10 || (long)(pagina - 1) * tamano > int.MaxValue)
-                return Results.BadRequest(new { mensaje = "Indique un periodo y una paginacion validos." });
-            var datos = reportes.FacturacionPorMes(mes, anio, pagina, tamano);
-            var cantidad = reportes.ContarFacturacionPorMes(mes, anio);
-            var totales = reportes.TotalesFacturacionPorMes(mes, anio);
-            bitacora.RegistrarConsulta(usuario, "reporte de facturacion mensual");
+            var (datos, cantidad, totales) = operaciones.ReporteFacturacion(usuario, mes, anio, pagina, tamano);
             return Results.Ok(new
             {
                 datos, pagina, tamano, cantidad,
@@ -68,5 +55,4 @@ public static class ReporteEndpoints
         });
     }
 
-    private static bool PeriodoValido(int mes, int anio) => mes is >= 1 and <= 12 && anio is >= 1000 and <= 9999;
 }

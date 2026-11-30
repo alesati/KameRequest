@@ -5,7 +5,7 @@ using KameRequest.Services.Abstract;
 namespace KameRequest.Services;
 
 // contiene las operaciones de tareas relacionadas con una solicitud
-public class TareaService(TareaRepository repositorio) : ITareaService
+public class TareaService(TareaRepository repositorio, SolicitudRepository solicitudes) : ITareaService
 {
     // lista las tareas de una solicitud por pagina
     public IReadOnlyList<TareaSolicitud> ObtenerPaginaPorSolicitud(
@@ -13,6 +13,9 @@ public class TareaService(TareaRepository repositorio) : ITareaService
         int pagina,
         int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
         return repositorio.ObtenerPaginaPorSolicitud(idSolicitud, pagina, tamano);
     }
 
@@ -26,6 +29,12 @@ public class TareaService(TareaRepository repositorio) : ITareaService
         return repositorio.Obtener(id);
     }
 
+    public TareaSolicitud? ObtenerDeSolicitud(int idSolicitud, int idTarea)
+    {
+        var tarea = repositorio.Obtener(idTarea);
+        return tarea?.IdSolicitud == idSolicitud ? tarea : null;
+    }
+
     public int Crear(TareaSolicitud tarea)
     {
         ValidarValores(tarea);
@@ -33,8 +42,13 @@ public class TareaService(TareaRepository repositorio) : ITareaService
     }
 
     // crea una tarea despues de revisar los datos que se capturaron
-    public int CrearParaSolicitud(TareaSolicitud tarea)
+    public int CrearParaSolicitud(int idSolicitud, int idUsuario, TareaSolicitud tarea)
     {
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
+
+        tarea.IdSolicitud = idSolicitud;
+        tarea.IdUsuario = idUsuario;
         ValidarValores(tarea);
         return repositorio.Crear(tarea);
     }
@@ -49,10 +63,10 @@ public class TareaService(TareaRepository repositorio) : ITareaService
     public TareaSolicitud ActualizarParaSolicitud(int idSolicitud, TareaSolicitud tarea)
     {
         var anterior = repositorio.Obtener(tarea.IdTarea)
-            ?? throw new ArgumentException("No se encontro la tarea solicitada.");
+            ?? throw new RecursoNoEncontradoException("No se encontro la tarea solicitada.");
 
         if (anterior.IdSolicitud != idSolicitud)
-            throw new ArgumentException("La tarea no pertenece a la solicitud indicada.");
+            throw new RecursoNoEncontradoException("La tarea no pertenece a la solicitud indicada.");
 
         tarea.IdSolicitud = idSolicitud;
         ValidarValores(tarea);

@@ -45,19 +45,17 @@ public class SolicitudRepository(IDbConnectionFactory conexiones)
         return conexion.ExecuteScalar<int>("SELECT COUNT(*) FROM Solicitudes;");
     }
 
-    public int ObtenerIdEstadoInicial()
+    public bool ExisteEstado(int idEstado)
     {
-        // se usa el id del estado inicial para que funcione aunque se cambie su nombre
         using var conexion = conexiones.CreateConnection();
-        const string sql = "SELECT IdEstado FROM EstadosSolicitud WHERE IdEstado = 1 LIMIT 1;";
-        return conexion.QuerySingle<int>(sql);
+        const string sql = "SELECT COUNT(*) FROM EstadosSolicitud WHERE IdEstado = @idEstado;";
+        return conexion.ExecuteScalar<int>(sql, new { idEstado }) > 0;
     }
 
     // guarda un nuevo registro en la base de datos
     public int Crear(Solicitud solicitud)
     {
         using var conexion = conexiones.CreateConnection();
-        var estado = ObtenerIdEstadoInicial();
         // El identificador generado pertenece a la misma conexion que hizo el INSERT.
         conexion.Open();
         const string sql = """
@@ -66,7 +64,7 @@ public class SolicitudRepository(IDbConnectionFactory conexiones)
                  IdRepresentante, Observaciones, IdEstado, FechaIngreso, FechaRespuesta, FechaInicio)
             VALUES
                 (@ConsecutivoOficio, @DocumentoRespuesta, @DocumentoInicio, @Titulo, @Descripcion,
-                 @IdRepresentante, @Observaciones, @estado, @FechaIngreso, @FechaRespuesta, @FechaInicio);
+                 @IdRepresentante, @Observaciones, @IdEstado, @FechaIngreso, @FechaRespuesta, @FechaInicio);
             """;
         conexion.Execute(sql, new
         {
@@ -77,7 +75,7 @@ public class SolicitudRepository(IDbConnectionFactory conexiones)
             Descripcion = solicitud.Descripcion ?? string.Empty,
             solicitud.IdRepresentante,
             solicitud.Observaciones,
-            estado,
+            solicitud.IdEstado,
             solicitud.FechaIngreso,
             solicitud.FechaRespuesta,
             solicitud.FechaInicio

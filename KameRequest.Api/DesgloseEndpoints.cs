@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using KameRequest.Models;
+using KameRequest.Services;
 using KameRequest.Services.Abstract;
 
 namespace KameRequest.Api;
@@ -12,51 +13,43 @@ public static class DesgloseEndpoints
         var grupo = routes.MapGroup("/api/solicitudes/{idSolicitud:int}/desgloses")
             .WithTags("Desgloses").RequireAuthorization();
 
-        grupo.MapGet("/", (int idSolicitud, ISolicitudService solicitudes, IDesgloseService servicio, int pagina = 1, int tamano = 10) =>
+        grupo.MapGet("/", (int idSolicitud, IDesgloseService servicio, int pagina = 1, int tamano = 10) =>
         {
-            if (pagina < 1 || tamano is < 1 or > 10 || (long)(pagina - 1) * tamano > int.MaxValue)
-                return Results.BadRequest(new { mensaje = "Indique una pagina valida y un tamaño entre 1 y 10." });
-            if (solicitudes.Obtener(idSolicitud) is null)
-                return Results.NotFound();
             return Results.Ok(new { datos = servicio.ObtenerPaginaPorSolicitud(idSolicitud, pagina, tamano), pagina, tamano, total = servicio.ContarPorSolicitud(idSolicitud) });
         });
 
         grupo.MapGet("/{id:int}", (int idSolicitud, int id, IDesgloseService servicio) =>
         {
-            var desglose = servicio.Obtener(id);
-            return desglose is null || desglose.IdSolicitud != idSolicitud ? Results.NotFound() : Results.Ok(desglose);
+            var desglose = servicio.ObtenerDeSolicitud(idSolicitud, id);
+            return desglose is null ? Results.NotFound() : Results.Ok(desglose);
         });
 
-        grupo.MapPost("/", (int idSolicitud, DatosDesglose datos, ISolicitudService solicitudes, IDesgloseService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (int idSolicitud, DatosDesglose datos, IDesgloseService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            if (solicitudes.Obtener(idSolicitud) is null)
-                return Results.NotFound();
             var desglose = datos.AModelo();
             try
             {
-                desglose.IdDesglose = servicio.CrearParaSolicitud(idSolicitud, desglose);
+                desglose = operaciones.CrearDesglose(usuario, idSolicitud, desglose);
+            }
+            catch (RecursoNoEncontradoException)
+            {
+                return Results.NotFound();
             }
             catch (ArgumentException error)
             {
                 return Results.BadRequest(new { mensaje = error.Message });
             }
-            var creado = servicio.Obtener(desglose.IdDesglose) ?? desglose;
-            bitacora.RegistrarCreacion(usuario, "desglose", creado);
+            var creado = desglose;
             return Results.Created($"/api/solicitudes/{idSolicitud}/desgloses/{desglose.IdDesglose}", creado);
         });
 
-        grupo.MapPut("/{id:int}", (int idSolicitud, int id, DatosDesglose datos, IDesgloseService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int idSolicitud, int id, DatosDesglose datos, IDesgloseService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var actual = servicio.Obtener(id);
-            if (actual is null || actual.IdSolicitud != idSolicitud)
-                return Results.NotFound();
             var desglose = datos.AModelo();
             desglose.IdDesglose = id;
             try
             {
-                var anterior = servicio.ActualizarParaSolicitud(idSolicitud, desglose);
-                var actualizado = servicio.Obtener(id);
-                bitacora.RegistrarActualizacion(usuario, "desglose", anterior, actualizado);
+                var actualizado = operaciones.ActualizarDesglose(usuario, idSolicitud, desglose);
                 return Results.Ok(actualizado);
             }
             catch (ArgumentException error)
@@ -65,14 +58,13 @@ public static class DesgloseEndpoints
             }
         });
 
-        grupo.MapDelete("/{id:int}", (int idSolicitud, int id, IDesgloseService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapDelete("/{id:int}", (int idSolicitud, int id, IDesgloseService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             try
             {
-                var eliminado = servicio.EliminarDeSolicitud(idSolicitud, id);
+                var eliminado = operaciones.EliminarDesglose(usuario, idSolicitud, id);
                 if (eliminado is null)
                     return Results.NotFound();
-                bitacora.RegistrarEliminacion(usuario, "desglose", eliminado);
                 return Results.NoContent();
             }
             catch (InvalidOperationException error)

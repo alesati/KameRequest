@@ -14,8 +14,6 @@ public static class UsuarioEndpoints
 
         grupo.MapGet("/", (IUsuarioService servicio, int pagina = 1, int tamano = 10) =>
         {
-            if (pagina < 1 || tamano is < 1 or > 10 || (long)(pagina - 1) * tamano > int.MaxValue)
-                return Results.BadRequest(new { mensaje = "Indique una pagina valida y un tamaño entre 1 y 10." });
             var datos = servicio.ListarUsuarios(pagina, tamano).Select(u => new
             {
                 u.IdUsuario, u.NombreCompleto, u.NombreUsuario, u.Correo, u.TipoUsuario, u.Estado
@@ -29,55 +27,47 @@ public static class UsuarioEndpoints
             return usuario is null ? Results.NotFound() : Results.Ok(Respuesta(usuario));
         });
 
-        grupo.MapPost("/", (DatosUsuario datos, IUsuarioService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (DatosUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var nuevo = datos.AModelo();
-            nuevo.Estado = "Activo";
-            if (!servicio.CrearUsuario(nuevo, out var error))
+            if (!operaciones.CrearUsuario(usuario, nuevo, out var error))
                 return error == UsuarioService.ErrorDuplicado ? Results.Conflict(new { mensaje = error }) : Results.BadRequest(new { mensaje = error });
             var respuesta = Respuesta(nuevo);
-            bitacora.RegistrarCreacion(usuario, "usuario", respuesta);
             return Results.Created($"/api/usuarios/{nuevo.IdUsuario}", respuesta);
         });
 
-        grupo.MapPut("/{id:int}", (int id, DatosUsuario datos, IUsuarioService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int id, DatosUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.ObtenerUsuario(id);
             if (anterior is null) return Results.NotFound();
             var actual = datos.AModelo();
             actual.IdUsuario = id;
-            actual.Estado = anterior.Estado;
-            actual.TipoUsuario = anterior.TipoUsuario;
-            if (!servicio.ActualizarUsuario(actual, out var error))
+            if (!operaciones.ActualizarUsuario(usuario, anterior, actual, out var error))
                 return error == UsuarioService.ErrorDuplicado ? Results.Conflict(new { mensaje = error }) : Results.BadRequest(new { mensaje = error });
             var respuesta = Respuesta(actual);
-            bitacora.RegistrarActualizacion(usuario, "usuario", Respuesta(anterior), respuesta);
             return Results.Ok(respuesta);
         });
 
-        grupo.MapPut("/{id:int}/estado", (int id, DatosEstadoUsuario datos, IUsuarioService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}/estado", (int id, DatosEstadoUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
+            if (!int.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuarioActual))
+                return Results.Unauthorized();
             var anterior = servicio.ObtenerUsuario(id);
             if (anterior is null) return Results.NotFound();
-            if (usuario.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString() && datos.Estado != "Activo")
-                return Results.BadRequest(new { mensaje = "No puede desactivar su propia cuenta." });
-            if (!servicio.CambiarEstadoUsuario(id, datos.Estado, out var error))
+            if (!operaciones.CambiarEstadoUsuario(usuario, anterior, datos.Estado, idUsuarioActual, out var actual, out var error))
                 return Results.BadRequest(new { mensaje = error });
-            var actual = servicio.ObtenerUsuario(id);
-            bitacora.RegistrarActualizacion(usuario, "estado de usuario", Respuesta(anterior), actual is null ? null : Respuesta(actual));
             return Results.Ok(actual is null ? null : Respuesta(actual));
         });
 
-        // No permite eliminar la cuenta con la que se inicio sesion.
-        grupo.MapDelete("/{id:int}", (int id, IUsuarioService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapDelete("/{id:int}", (int id, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            if (usuario.FindFirstValue(ClaimTypes.NameIdentifier) == id.ToString())
-                return Results.BadRequest(new { mensaje = "No puede eliminar el usuario con el que inicio sesion." });
+            if (!int.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuarioActual))
+                return Results.Unauthorized();
             var anterior = servicio.ObtenerUsuario(id);
             if (anterior is null) return Results.NotFound();
-            if (!servicio.EliminarUsuario(id, out var error))
-                return Results.Conflict(new { mensaje = error });
-            bitacora.RegistrarEliminacion(usuario, "usuario", Respuesta(anterior));
+            if (!operaciones.EliminarUsuario(usuario, anterior, idUsuarioActual, out var error))
+                return error == UsuarioService.ErrorAutoEliminacion
+                    ? Results.BadRequest(new { mensaje = error }) : Results.Conflict(new { mensaje = error });
             return Results.NoContent();
         });
     }

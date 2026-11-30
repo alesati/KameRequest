@@ -16,6 +16,7 @@ public class RepresentanteService(RepresentanteRepository repositorio) : IRepres
 
     public IReadOnlyList<Representante> ObtenerPagina(int pagina, int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
         return repositorio.ObtenerPagina(pagina, tamano);
     }
 

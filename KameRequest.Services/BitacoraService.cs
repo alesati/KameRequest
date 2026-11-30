@@ -52,6 +52,22 @@ public class BitacoraService(BitacoraRepository repositorio) : IBitacoraService
         Registrar(usuario, $"El usuario consulta {elemento}");
     }
 
+    public void RegistrarConsultaHttp(ClaimsPrincipal usuario, string metodo, string ruta, int estado, bool tieneEndpoint)
+    {
+        if (!string.Equals(metodo, "GET", StringComparison.OrdinalIgnoreCase)
+            || usuario.Identity?.IsAuthenticated != true || estado is < 200 or >= 300 || !tieneEndpoint)
+            return;
+
+        string? elemento = ruta.StartsWith("/api/solicitudes", StringComparison.OrdinalIgnoreCase)
+            ? ruta.Contains("/desgloses", StringComparison.OrdinalIgnoreCase) ? "desgloses" :
+              ruta.Contains("/tareas", StringComparison.OrdinalIgnoreCase) ? "tareas" : "solicitudes"
+            : ruta.StartsWith("/api/representantes", StringComparison.OrdinalIgnoreCase) ? "representantes"
+            : ruta.StartsWith("/api/estados", StringComparison.OrdinalIgnoreCase) ? "estados"
+            : ruta.StartsWith("/api/usuarios", StringComparison.OrdinalIgnoreCase) ? "usuarios"
+            : null;
+        if (elemento is not null) RegistrarConsulta(usuario, elemento);
+    }
+
     // guarda el error tecnico sin mostrar detalles internos al usuario
     public void RegistrarErrorTecnico(ClaimsPrincipal usuario, string ruta, Exception excepcion)
     {
