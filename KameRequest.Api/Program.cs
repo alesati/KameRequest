@@ -27,7 +27,6 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddScoped<IDbConnectionFactory, MySqlConnectionFactory>();
 builder.Services.AddScoped<UsuarioRepository>();
 builder.Services.AddScoped<SolicitudRepository>();
-builder.Services.AddScoped<ParticipacionRepository>();
 builder.Services.AddScoped<RepresentanteRepository>();
 builder.Services.AddScoped<BitacoraRepository>();
 builder.Services.AddScoped<DesgloseRepository>();

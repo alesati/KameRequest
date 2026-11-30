@@ -1,5 +1,0 @@
-bin/
-obj/
-.vs/
-appsettings.Development.json
-*.csproj.user
