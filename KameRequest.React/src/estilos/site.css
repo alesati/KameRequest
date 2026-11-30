@@ -1123,24 +1123,24 @@ h1, h2, h3 { color: var(--azul); }
 }
 
 .gestion-formulario-content {
-    border: 1px solid #0d6efd;
+    border: 1px solid var(--borde);
     border-radius: .5rem;
     box-shadow: none;
 }
 
 .gestion-formulario-header {
-    background: #fff !important;
-    color: var(--texto);
+    background: var(--azul) !important;
+    color: #fff;
     border-bottom: 0;
 }
 
 .gestion-formulario-header .modal-title {
-    color: var(--texto) !important;
+    color: #fff !important;
     font-weight: 600;
 }
 
 .gestion-formulario-header .btn-close {
-    filter: none;
+    filter: brightness(0) invert(1);
 }
 
 .gestion-formulario .btn-success,

@@ -2,6 +2,7 @@
 import { navegar } from '../utilidades/rutas.jsx'
 import { useFormulario } from '../utilidades/hooks.js'
 import { fecha, numero } from '../utilidades/formato.js'
+import { Mensajes } from './Comunes.jsx'
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
@@ -60,7 +61,7 @@ export function Filtros({ parametros, selector, columnaMes, columnaBoton, claseB
 }
 
 export function ResultadoTareas({ titulo, periodo, carga, vacio, etiquetaTotal }) {
-  if (carga.error) return <div className="alert alert-danger">{carga.error}</div>
+  if (carga.error) return <Mensajes error={carga.error} />
   if (carga.cargando || !carga.datos) return <p className="text-muted">Cargando...</p>
   const { datos, totalHoras } = carga.datos
 

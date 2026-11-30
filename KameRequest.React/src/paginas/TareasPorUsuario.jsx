@@ -1,6 +1,7 @@
 import { api } from '../utilidades/api.js'
 import { useCarga } from '../utilidades/hooks.js'
 import { Filtros, ResultadoTareas, leerPeriodo } from '../componentes/Reporte.jsx'
+import { Mensajes } from '../componentes/Comunes.jsx'
 
 export default function TareasPorUsuario({ parametros, version }) {
   const usuario = parametros.get('UsuarioSeleccionado') ?? ''
@@ -13,7 +14,7 @@ export default function TareasPorUsuario({ parametros, version }) {
   return (
     <div className="container-fluid mt-4 px-4 reportes-page">
       <div className="d-flex justify-content-between align-items-center mb-3"><h2>Reporte de Tareas por Usuario</h2></div>
-      {usuarios.error && <div className="alert alert-danger">{usuarios.error}</div>}
+      <Mensajes error={usuarios.error} />
       {/* La llave vuelve a crear el formulario cuando llegan las opciones o cambia la busqueda. */}
       <Filtros key={`${version}-${Boolean(usuarios.datos)}`} parametros={parametros}
         columnaMes="col-md-3" columnaBoton="col-md-2" claseBoton="w-100"

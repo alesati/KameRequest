@@ -2,6 +2,7 @@ import { api } from '../utilidades/api.js'
 import { useCarga } from '../utilidades/hooks.js'
 import { colones } from '../utilidades/formato.js'
 import { Filtros, leerPeriodo } from '../componentes/Reporte.jsx'
+import { Mensajes } from '../componentes/Comunes.jsx'
 
 // La API entrega 10 filas por llamada y la pantalla original las muestra todas.
 async function cargarTodo({ mes, anio }, signal) {
@@ -25,7 +26,7 @@ export default function FacturacionMes({ parametros, version }) {
       <div className="d-flex justify-content-between align-items-center mb-3"><h2>Reporte de Facturacion Mensual</h2></div>
       <Filtros key={version} parametros={parametros} columnaMes="col-md-3" columnaBoton="col-md-2" claseBoton="w-200" />
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      <Mensajes error={error} />
       {cargando && <p className="text-muted">Cargando...</p>}
       {!cargando && datos && (
         <div className="card shadow-sm">

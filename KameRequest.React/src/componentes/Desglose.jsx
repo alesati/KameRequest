@@ -96,7 +96,7 @@ function FormularioDesglose({ gestion, item, onGuardar }) {
             </div>
             <div className="col-md-6">
               <small className="text-muted">Total (Monto + IVA):</small>
-              <h6 className="text-success mb-0">{colones(monto * 1.13)}</h6>
+              <h6 className="text-primary mb-0">{colones(monto * 1.13)}</h6>
             </div>
           </div>
 

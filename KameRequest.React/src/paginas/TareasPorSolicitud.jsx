@@ -1,6 +1,7 @@
 import { api } from '../utilidades/api.js'
 import { useCarga } from '../utilidades/hooks.js'
 import { Filtros, ResultadoTareas, leerPeriodo } from '../componentes/Reporte.jsx'
+import { Mensajes } from '../componentes/Comunes.jsx'
 
 export default function TareasPorSolicitud({ parametros, version }) {
   const id = Number(parametros.get('IdSolicitudSeleccionada') ?? 0)
@@ -16,7 +17,7 @@ export default function TareasPorSolicitud({ parametros, version }) {
   return (
     <div className="container-fluid mt-4 px-4 reportes-page">
       <div className="d-flex justify-content-between align-items-center mb-3"><h2>Reporte de Tareas por Solicitud</h2></div>
-      {solicitudes.error && <div className="alert alert-danger">{solicitudes.error}</div>}
+      <Mensajes error={solicitudes.error} />
       <Filtros key={`${version}-${Boolean(solicitudes.datos)}`} parametros={parametros}
         columnaMes="col-md-2" columnaBoton="col-md-3" claseBoton="w-100"
         selector={{

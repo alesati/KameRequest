@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export function Modal({ titulo, onCerrar, className = '', dialogo = '', children }) {
   useEffect(() => {
@@ -48,11 +48,26 @@ export function Pie({ onCerrar, texto, enviando, clase = 'btn-primary' }) {
 }
 
 export function Mensajes({ mensaje, error }) {
+  const texto = error || mensaje
+  const [visible, setVisible] = useState(Boolean(texto))
+
+  useEffect(() => {
+    setVisible(Boolean(texto))
+  }, [texto])
+
+  if (!visible || !texto) return null
+
+  const titulo = error ? 'No fue posible completar la acción' : 'Operación realizada'
+  const cerrar = () => setVisible(false)
+
   return (
-    <>
-      {mensaje && <div className="alert alert-success">{mensaje}</div>}
-      {error && <div className="alert alert-danger">{error}</div>}
-    </>
+    <Modal titulo={titulo} onCerrar={cerrar} dialogo="modal-dialog-centered">
+      <Encabezado titulo={titulo} onCerrar={cerrar} />
+      <div className="modal-body"><p className="mb-0">{texto}</p></div>
+      <div className="modal-footer">
+        <button type="button" className="btn btn-primary" onClick={cerrar}>Entendido</button>
+      </div>
+    </Modal>
   )
 }
 
