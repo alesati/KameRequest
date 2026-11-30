@@ -29,9 +29,12 @@ public class IndexModel(IUsuarioService seguridad, IBitacoraService bitacora) : 
     // cambia el estado seleccionado y muestra el resultado
     public IActionResult OnPostCambiarEstado(int idUsuario, string estado)
     {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuarioActual))
+            return Unauthorized();
+
         var anterior = seguridad.ObtenerUsuario(idUsuario);
         // Recibe el estado elegido en la lista y lo actualiza en la base
-        if (!seguridad.CambiarEstadoUsuario(idUsuario, estado, out var error))
+        if (!seguridad.CambiarEstadoUsuario(idUsuario, estado, idUsuarioActual, out var error))
         {
             TempData["Error"] = error;
             return RedirectToPage();
@@ -46,16 +49,10 @@ public class IndexModel(IUsuarioService seguridad, IBitacoraService bitacora) : 
     // confirma y procesa la eliminacion del registro
     public IActionResult OnPostEliminar(int idUsuario)
     {
-        // Evita que el administrador borre su propia cuenta mientras esta usandola
-        var idUsuarioActual = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (idUsuarioActual == idUsuario.ToString())
-        {
-            TempData["Error"] = "No puede eliminar el usuario con el que inicio sesion";
-            return RedirectToPage();
-        }
-
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuarioActual))
+            return Unauthorized();
         var eliminado = seguridad.ObtenerUsuario(idUsuario);
-        if (!seguridad.EliminarUsuario(idUsuario, out var error))
+        if (!seguridad.EliminarUsuario(idUsuario, idUsuarioActual, out var error))
         {
             TempData["Error"] = error;
             return RedirectToPage();

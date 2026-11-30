@@ -44,9 +44,9 @@ public class TareasModel(ISolicitudService solicitudes, ITareaService tareas, IB
         NuevaTarea.Usuario = User.Identity?.Name ?? "Usuario";
         try
         {
-            NuevaTarea.IdTarea = tareas.CrearParaSolicitud(NuevaTarea);
+            NuevaTarea.IdTarea = tareas.CrearParaSolicitud(idSolicitud, idUsuario, NuevaTarea);
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or RecursoNoEncontradoException)
         {
             MensajeError = error.Message;
             return VolverAListado(idSolicitud, modal);
@@ -64,7 +64,7 @@ public class TareasModel(ISolicitudService solicitudes, ITareaService tareas, IB
         {
             anterior = tareas.ActualizarParaSolicitud(idSolicitud, TareaEditar);
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or RecursoNoEncontradoException)
         {
             MensajeError = error.Message;
             return VolverAListado(idSolicitud, modal);

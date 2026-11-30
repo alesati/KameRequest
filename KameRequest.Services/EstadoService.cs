@@ -11,6 +11,7 @@ public class EstadoService(EstadoRepository repositorio) : IEstadoService
     // trae solo los estados de la pagina actual
     public IReadOnlyList<Estado> ObtenerPagina(int pagina, int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
         return repositorio.ObtenerPagina(pagina, tamano);
     }
 

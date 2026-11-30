@@ -9,6 +9,7 @@ public interface IDesgloseService
     int ContarPorSolicitud(int idSolicitud);
     decimal SumarPorcentajePorSolicitud(int idSolicitud, int? excluirIdDesglose = null);
     DesgloseSolicitud? Obtener(int id);
+    DesgloseSolicitud? ObtenerDeSolicitud(int idSolicitud, int idDesglose);
     int Crear(DesgloseSolicitud desglose);
     void Actualizar(DesgloseSolicitud desglose);
     int Eliminar(int id);

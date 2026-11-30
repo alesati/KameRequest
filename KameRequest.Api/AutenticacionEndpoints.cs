@@ -13,24 +13,15 @@ public static class AutenticacionEndpoints
     public static void MapAutenticacionEndpoints(this IEndpointRouteBuilder routes)
     {
         var grupo = routes.MapGroup("/api/autenticacion").WithTags("Autenticacion");
-        grupo.MapPost("/sesion", (InicioSesion datos, IUsuarioService usuarios, IBitacoraService bitacora, IConfiguration configuracion, HttpContext contexto) =>
+        grupo.MapPost("/sesion", (InicioSesion datos, IUsuarioService usuarios, OperacionesConBitacoraService operaciones, IConfiguration configuracion, HttpContext contexto) =>
         {
-            if (string.IsNullOrWhiteSpace(datos.NombreUsuario) || string.IsNullOrWhiteSpace(datos.Contrasena))
-                return Results.BadRequest(new { mensaje = "Digite el usuario y la contraseña." });
-            var resultado = usuarios.ValidarAcceso(datos, out var usuario);
+            var resultado = operaciones.IniciarSesion(datos, out var usuario);
+            if (resultado == ResultadoAcceso.DatosIncompletos)
+                return Results.BadRequest(new { mensaje = usuarios.MensajeAcceso(resultado) });
             if (resultado != ResultadoAcceso.Correcto || usuario is null)
             {
-                bitacora.RegistrarSistema($"Intento fallido de inicio de sesion. Resultado: {resultado}");
-                var mensaje = resultado switch
-                {
-                    ResultadoAcceso.UsuarioBloqueado => "El usuario se encuentra bloqueado.",
-                    ResultadoAcceso.UsuarioInactivo => "El usuario se encuentra inactivo.",
-                    _ => "Usuario y/o contraseña incorrectos."
-                };
-                return Results.Json(new { mensaje }, statusCode: StatusCodes.Status401Unauthorized);
+                return Results.Json(new { mensaje = usuarios.MensajeAcceso(resultado) }, statusCode: StatusCodes.Status401Unauthorized);
             }
-
-            bitacora.Registrar(usuario.IdUsuario, "Inicio de sesion exitoso.");
 
             // El token contiene solo los datos necesarios para identificar al usuario.
             var expiracion = DateTime.UtcNow.AddMonths(1);

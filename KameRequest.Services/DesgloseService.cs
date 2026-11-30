@@ -6,7 +6,7 @@ using MySqlConnector;
 namespace KameRequest.Services;
 
 // maneja los datos de cobro mensual de cada solicitud
-public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
+public class DesgloseService(DesgloseRepository repositorio, SolicitudRepository solicitudes) : IDesgloseService
 {
     // trae los desgloses de una solicitud por pagina
     public IReadOnlyList<DesgloseSolicitud> ObtenerPaginaPorSolicitud(
@@ -14,6 +14,9 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
         int pagina,
         int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
         return repositorio.ObtenerPaginaPorSolicitud(idSolicitud, pagina, tamano);
     }
 
@@ -34,6 +37,12 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
         return repositorio.Obtener(id);
     }
 
+    public DesgloseSolicitud? ObtenerDeSolicitud(int idSolicitud, int idDesglose)
+    {
+        var desglose = repositorio.Obtener(idDesglose);
+        return desglose?.IdSolicitud == idSolicitud ? desglose : null;
+    }
+
     public int Crear(DesgloseSolicitud desglose)
     {
         ValidarValores(desglose);
@@ -43,6 +52,9 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     // aplica todas las reglas antes de crear un periodo de cobro
     public int CrearParaSolicitud(int idSolicitud, DesgloseSolicitud desglose)
     {
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
+
         desglose.IdSolicitud = idSolicitud;
         ValidarValores(desglose);
         ValidarPorcentajeDisponible(idSolicitud, desglose.PorcentajeCobro);
@@ -59,10 +71,10 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     public DesgloseSolicitud ActualizarParaSolicitud(int idSolicitud, DesgloseSolicitud desglose)
     {
         var anterior = repositorio.Obtener(desglose.IdDesglose)
-            ?? throw new ArgumentException("No se encontro el desglose solicitado.");
+            ?? throw new RecursoNoEncontradoException("No se encontro el desglose solicitado.");
 
         if (anterior.IdSolicitud != idSolicitud)
-            throw new ArgumentException("El desglose no pertenece a la solicitud indicada.");
+            throw new RecursoNoEncontradoException("El desglose no pertenece a la solicitud indicada.");
 
         desglose.IdSolicitud = idSolicitud;
         ValidarValores(desglose);

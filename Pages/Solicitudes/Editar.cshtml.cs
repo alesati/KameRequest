@@ -39,7 +39,7 @@ public class EditarModel(
             var cambio = solicitudes.ActualizarConNotificacion(User, Solicitud);
             bitacora.RegistrarActualizacion(User, "solicitud", cambio.Anterior, cambio.Actual);
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or RecursoNoEncontradoException)
         {
             ModelState.AddModelError(string.Empty, error.Message);
             return Page();

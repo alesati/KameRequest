@@ -21,6 +21,7 @@ public class SolicitudService(
     // trae las solicitudes necesarias para la pagina actual
     public IReadOnlyList<Solicitud> ObtenerPagina(int pagina, int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 5);
         return repositorio.ObtenerPagina(pagina, tamano);
     }
 
@@ -32,6 +33,11 @@ public class SolicitudService(
     public int Crear(Solicitud solicitud)
     {
         ValidarDatos(solicitud, false);
+        // Las solicitudes nuevas siempre empiezan con el estado inicial.
+        const int estadoInicial = 1;
+        if (!repositorio.ExisteEstado(estadoInicial))
+            throw new InvalidOperationException("No existe el estado inicial de las solicitudes.");
+        solicitud.IdEstado = estadoInicial;
         try
         {
             return repositorio.Crear(solicitud);
@@ -53,9 +59,9 @@ public class SolicitudService(
         ClaimsPrincipal usuario,
         Solicitud solicitud)
     {
-        ValidarDatos(solicitud, true);
         var anterior = repositorio.Obtener(solicitud.IdSolicitud)
-            ?? throw new ArgumentException("No se encontro la solicitud.");
+            ?? throw new RecursoNoEncontradoException("No se encontro la solicitud.");
+        ValidarDatos(solicitud, true);
 
         try
         {

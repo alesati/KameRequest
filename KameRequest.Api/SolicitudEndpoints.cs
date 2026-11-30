@@ -16,11 +16,9 @@ public static class SolicitudEndpoints
 
         grupo.MapGet("/", (ISolicitudService servicio, int pagina = 1, int tamano = 5) =>
         {
-            if (pagina < 1 || tamano < 1 || tamano > 5 || (long)(pagina - 1) * tamano > int.MaxValue)
-                return Results.BadRequest(new { mensaje = "Indique una pagina valida y un tamaño entre 1 y 5." });
 
-            var total = servicio.Contar();
             var datos = servicio.ObtenerPagina(pagina, tamano).Select(RespuestaSolicitud.DesdeModelo);
+            var total = servicio.Contar();
             return Results.Ok(new { datos, pagina, tamano, total });
         });
 
@@ -31,12 +29,12 @@ public static class SolicitudEndpoints
         });
 
         // El servicio valida y guarda; la respuesta incluye la ruta del registro creado.
-        grupo.MapPost("/", (DatosSolicitud datos, ISolicitudService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (DatosSolicitud datos, ISolicitudService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var solicitud = datos.AModelo();
             try
             {
-                solicitud.IdSolicitud = servicio.Crear(solicitud);
+                solicitud = operaciones.CrearSolicitud(usuario, solicitud);
             }
             catch (RegistroDuplicadoException error)
             {
@@ -47,22 +45,18 @@ public static class SolicitudEndpoints
                 return Results.BadRequest(new { mensaje = error.Message });
             }
 
-            var creada = servicio.Obtener(solicitud.IdSolicitud) ?? solicitud;
-            bitacora.RegistrarCreacion(usuario, "solicitud", creada);
+            var creada = solicitud;
             return Results.Created($"/api/solicitudes/{solicitud.IdSolicitud}", RespuestaSolicitud.DesdeModelo(creada));
         });
 
-        grupo.MapPut("/{id:int}", (int id, DatosSolicitud datos, ISolicitudService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int id, DatosSolicitud datos, ISolicitudService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            if (servicio.Obtener(id) is null)
-                return Results.NotFound();
             var solicitud = datos.AModelo();
             solicitud.IdSolicitud = id;
             try
             {
-                var cambio = servicio.ActualizarConNotificacion(usuario, solicitud);
-                bitacora.RegistrarActualizacion(usuario, "solicitud", cambio.Anterior, cambio.Actual);
-                return Results.Ok(RespuestaSolicitud.DesdeModelo(cambio.Actual));
+                var actual = operaciones.ActualizarSolicitud(usuario, solicitud);
+                return Results.Ok(RespuestaSolicitud.DesdeModelo(actual));
             }
             catch (RegistroDuplicadoException error)
             {
@@ -74,14 +68,13 @@ public static class SolicitudEndpoints
             }
         });
 
-        grupo.MapDelete("/{id:int}", (int id, ISolicitudService servicio, IBitacoraService bitacora, ClaimsPrincipal usuario) =>
+        grupo.MapDelete("/{id:int}", (int id, ISolicitudService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             try
             {
-                var eliminada = servicio.EliminarSeguro(id);
+                var eliminada = operaciones.EliminarSolicitud(usuario, id);
                 if (eliminada is null)
                     return Results.NotFound();
-                bitacora.RegistrarEliminacion(usuario, "solicitud", eliminada);
                 return Results.NoContent();
             }
             catch (InvalidOperationException error)

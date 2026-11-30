@@ -39,7 +39,7 @@ public class DesgloseModel(ISolicitudService solicitudes, IDesgloseService desgl
             NuevoDesglose.IdDesglose = desgloses.CrearParaSolicitud(idSolicitud, NuevoDesglose);
             bitacora.RegistrarCreacion(User, "desglose", NuevoDesglose);
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or RecursoNoEncontradoException)
         {
             MensajeError = error.Message;
             return VolverAListado(idSolicitud, modal);
@@ -57,7 +57,7 @@ public class DesgloseModel(ISolicitudService solicitudes, IDesgloseService desgl
             var anterior = desgloses.ActualizarParaSolicitud(idSolicitud, DesgloseEditar);
             bitacora.RegistrarActualizacion(User, "desglose", anterior, desgloses.Obtener(DesgloseEditar.IdDesglose));
         }
-        catch (ArgumentException error)
+        catch (Exception error) when (error is ArgumentException or RecursoNoEncontradoException)
         {
             MensajeError = error.Message;
             return VolverAListado(idSolicitud, modal);
