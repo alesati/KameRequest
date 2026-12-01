@@ -9,9 +9,27 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Diagnostics;
+using System.Text.Json.Serialization.Metadata;
+using KameRequest.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 var clave = ConfiguracionJwt.ObtenerClave(builder.Configuration);
+
+// Los campos omitidos quedan vacios para que Services aplique sus validaciones.
+builder.Services.ConfigureHttpJsonOptions(options =>
+{
+    var resolver = new DefaultJsonTypeInfoResolver();
+    resolver.Modifiers.Add(tipo =>
+    {
+        if (tipo.Type == typeof(Solicitud))
+            tipo.CreateObject = () => new Solicitud { FechaIngreso = default };
+        else if (tipo.Type == typeof(TareaSolicitud))
+            tipo.CreateObject = () => new TareaSolicitud { Fecha = default };
+        else if (tipo.Type == typeof(DesgloseSolicitud))
+            tipo.CreateObject = () => new DesgloseSolicitud { Anio = 0, PorcentajeCobro = 0 };
+    });
+    options.SerializerOptions.TypeInfoResolver = resolver;
+});
 
 // Swagger permite consultar y probar las rutas de la API.
 builder.Services.AddEndpointsApiExplorer();

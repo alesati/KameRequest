@@ -24,12 +24,13 @@ public static class TareaEndpoints
             return tarea is null ? Results.NotFound() : Results.Ok(tarea);
         });
 
-        grupo.MapPost("/", (int idSolicitud, DatosTarea datos, ITareaService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (int idSolicitud, TareaSolicitud tarea, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             // La tarea se asigna al usuario de la sesion, no a un ID enviado por el cliente.
             if (!int.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuario))
                 return Results.Unauthorized();
-            var tarea = datos.AModelo();
+            tarea.IdTarea = 0;
+            tarea.IdDesglose = null;
             try
             {
                 tarea = operaciones.CrearTarea(usuario, idSolicitud, idUsuario, tarea);
@@ -46,10 +47,10 @@ public static class TareaEndpoints
             return Results.Created($"/api/solicitudes/{idSolicitud}/tareas/{tarea.IdTarea}", creada);
         });
 
-        grupo.MapPut("/{id:int}", (int idSolicitud, int id, DatosTarea datos, ITareaService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int idSolicitud, int id, TareaSolicitud tarea, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var tarea = datos.AModelo();
             tarea.IdTarea = id;
+            tarea.IdDesglose = null;
             try
             {
                 var actualizada = operaciones.ActualizarTarea(usuario, idSolicitud, tarea);
@@ -78,15 +79,3 @@ public static class TareaEndpoints
     }
 }
 
-// Datos que el cliente puede enviar para crear o editar una tarea.
-public class DatosTarea
-{
-    public string Descripcion { get; set; } = string.Empty;
-    public DateTime? Fecha { get; set; }
-    public decimal HorasInvertidas { get; set; }
-
-    public TareaSolicitud AModelo() => new()
-    {
-        Descripcion = Descripcion, Fecha = Fecha ?? default, HorasInvertidas = HorasInvertidas
-    };
-}
