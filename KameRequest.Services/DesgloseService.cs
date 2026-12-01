@@ -6,7 +6,7 @@ using MySqlConnector;
 namespace KameRequest.Services;
 
 // maneja los datos de cobro mensual de cada solicitud
-public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
+public class DesgloseService(DesgloseRepository repositorio, SolicitudRepository solicitudes) : IDesgloseService
 {
     // trae los desgloses de una solicitud por pagina
     public IReadOnlyList<DesgloseSolicitud> ObtenerPaginaPorSolicitud(
@@ -14,6 +14,9 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
         int pagina,
         int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
         return repositorio.ObtenerPaginaPorSolicitud(idSolicitud, pagina, tamano);
     }
 
@@ -34,6 +37,12 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
         return repositorio.Obtener(id);
     }
 
+    public DesgloseSolicitud? ObtenerDeSolicitud(int idSolicitud, int idDesglose)
+    {
+        var desglose = repositorio.Obtener(idDesglose);
+        return desglose?.IdSolicitud == idSolicitud ? desglose : null;
+    }
+
     public int Crear(DesgloseSolicitud desglose)
     {
         ValidarValores(desglose);
@@ -43,6 +52,9 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     // aplica todas las reglas antes de crear un periodo de cobro
     public int CrearParaSolicitud(int idSolicitud, DesgloseSolicitud desglose)
     {
+        if (solicitudes.Obtener(idSolicitud) is null)
+            throw new RecursoNoEncontradoException("No se encontro la solicitud.");
+
         desglose.IdSolicitud = idSolicitud;
         ValidarValores(desglose);
         ValidarPorcentajeDisponible(idSolicitud, desglose.PorcentajeCobro);
@@ -59,10 +71,10 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     public DesgloseSolicitud ActualizarParaSolicitud(int idSolicitud, DesgloseSolicitud desglose)
     {
         var anterior = repositorio.Obtener(desglose.IdDesglose)
-            ?? throw new ArgumentException("No se encontro el desglose solicitado.");
+            ?? throw new RecursoNoEncontradoException("No se encontro el desglose solicitado.");
 
         if (anterior.IdSolicitud != idSolicitud)
-            throw new ArgumentException("El desglose no pertenece a la solicitud indicada.");
+            throw new RecursoNoEncontradoException("El desglose no pertenece a la solicitud indicada.");
 
         desglose.IdSolicitud = idSolicitud;
         ValidarValores(desglose);
@@ -74,9 +86,15 @@ public class DesgloseService(DesgloseRepository repositorio) : IDesgloseService
     // evita guardar valores en cero aunque la llamada no venga desde la pantalla
     private static void ValidarValores(DesgloseSolicitud desglose)
     {
-        if (desglose.Mes is < 1 or > 12 || desglose.Anio is < 1000 or > 9999
-            || desglose.Horas <= 0 || desglose.Monto <= 0 || desglose.PorcentajeCobro is <= 0 or > 100)
-            throw new ArgumentException("Las horas, el monto y el porcentaje de cobro deben ser mayores a 0.");
+        ValidacionLongitud.Texto(desglose.Observaciones, "Las observaciones");
+        if (desglose.Mes is < 1 or > 12)
+            throw new ArgumentException("El mes debe estar entre 1 y 12.");
+        if (desglose.Anio is < 1000 or > 9999)
+            throw new ArgumentException("El año debe estar entre 1000 y 9999.");
+        if (desglose.Horas <= 0 || desglose.Monto <= 0)
+            throw new ArgumentException("Las horas y el monto deben ser mayores a 0.");
+        if (desglose.PorcentajeCobro is <= 0 or > 100)
+            throw new ArgumentException("El porcentaje de cobro debe ser mayor a 0 y no superar 100%.");
     }
 
     // no permite que la suma de los periodos de cobro supere 100 por ciento

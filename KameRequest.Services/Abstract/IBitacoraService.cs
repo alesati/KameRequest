@@ -10,6 +10,7 @@ public interface IBitacoraService
     void RegistrarActualizacion(ClaimsPrincipal usuario, string elemento, object? anterior, object? actual);
     void RegistrarEliminacion(ClaimsPrincipal usuario, string elemento, object? eliminado);
     void RegistrarConsulta(ClaimsPrincipal usuario, string elemento);
+    void RegistrarConsultaHttp(ClaimsPrincipal usuario, string metodo, string ruta, int estado, bool tieneEndpoint);
     void RegistrarErrorTecnico(ClaimsPrincipal usuario, string ruta, Exception excepcion);
     void RegistrarErrorTecnicoSistema(string origen, Exception excepcion);
     void Registrar(ClaimsPrincipal usuarioActual, string descripcion);

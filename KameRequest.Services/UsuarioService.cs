@@ -5,6 +5,7 @@ using KameRequest.Models;
 using KameRequest.Repository.Repositories;
 using KameRequest.Services.Abstract;
 using MySqlConnector;
+using System.ComponentModel.DataAnnotations;
 
 namespace KameRequest.Services;
 
@@ -12,6 +13,7 @@ namespace KameRequest.Services;
 public enum ResultadoAcceso
 {
     Correcto,
+    DatosIncompletos,
     CredencialesInvalidas,
     UsuarioInactivo,
     UsuarioBloqueado
@@ -22,6 +24,8 @@ public class UsuarioService(
     IConfiguration configuracion,
     UsuarioRepository usuarios) : IUsuarioService
 {
+    public const string ErrorDuplicado = "El nombre de usuario o correo ya existe";
+    public const string ErrorAutoEliminacion = "No puede eliminar el usuario con el que inicio sesion.";
     // crea el administrador solo si la base de datos aun no tiene usuarios
     public void CrearAdministradorInicialSiHaceFalta()
     {
@@ -45,6 +49,10 @@ public class UsuarioService(
     // revisa credenciales, estado e intentos antes de permitir el acceso
     public ResultadoAcceso ValidarAcceso(InicioSesion datos, out Usuario? usuario)
     {
+        usuario = null;
+        if (string.IsNullOrWhiteSpace(datos.NombreUsuario) || string.IsNullOrWhiteSpace(datos.Contrasena))
+            return ResultadoAcceso.DatosIncompletos;
+
         usuario = usuarios.ObtenerPorNombre(datos.NombreUsuario);
 
         if (usuario is null)
@@ -78,6 +86,20 @@ public class UsuarioService(
         return ResultadoAcceso.CredencialesInvalidas;
     }
 
+    public string MensajeAcceso(ResultadoAcceso resultado) => resultado switch
+    {
+        ResultadoAcceso.DatosIncompletos => "Digite el usuario y la contraseña.",
+        ResultadoAcceso.UsuarioBloqueado => "El usuario se encuentra bloqueado.",
+        ResultadoAcceso.UsuarioInactivo => "El usuario se encuentra inactivo.",
+        _ => "Usuario y/o contraseña incorrectos."
+    };
+
+    public bool SesionValida(int idUsuario, string? tipoUsuario)
+    {
+        var usuario = ObtenerUsuario(idUsuario);
+        return usuario is not null && usuario.Estado == "Activo" && usuario.TipoUsuario == tipoUsuario;
+    }
+
     public int ContarUsuarios()
     {
         return usuarios.Contar();
@@ -86,6 +108,7 @@ public class UsuarioService(
     // recibe pagina y tamaño para no cargar todos los usuarios a la vez
     public IEnumerable<Usuario> ListarUsuarios(int pagina, int tamanoPagina)
     {
+        ValidacionPaginacion.Validar(pagina, tamanoPagina, 10);
         return usuarios.Listar(pagina, tamanoPagina);
     }
 
@@ -102,6 +125,9 @@ public class UsuarioService(
     // valida que la contraseña y los datos unicos sean correctos antes de guardar
     public bool CrearUsuario(UsuarioFormulario datos, out string? error)
     {
+        datos.Estado = "Activo";
+        if (!ValidarDatos(datos, out error))
+            return false;
         // los usuarios creados desde mantenimiento usan el tipo normal del sistema
         datos.TipoUsuario = "Usuario";
 
@@ -113,16 +139,24 @@ public class UsuarioService(
 
         if (usuarios.ExisteDuplicado(datos, false))
         {
-            error = "El nombre de usuario o correo ya existe";
+            error = ErrorDuplicado;
             return false;
         }
 
         var cifrado = Cifrar(datos.Contrasena);
-        datos.IdUsuario = usuarios.Crear(
-            datos,
-            cifrado.ContrasenaCifrada,
-            cifrado.Nonce,
-            cifrado.EtiquetaAutenticacion);
+        try
+        {
+            datos.IdUsuario = usuarios.Crear(
+                datos,
+                cifrado.ContrasenaCifrada,
+                cifrado.Nonce,
+                cifrado.EtiquetaAutenticacion);
+        }
+        catch (MySqlException excepcion) when (excepcion.Number == 1062)
+        {
+            error = ErrorDuplicado;
+            return false;
+        }
 
         error = null;
         return true;
@@ -140,25 +174,36 @@ public class UsuarioService(
 
         // el tipo se conserva internamente y no se modifica desde la pantalla
         datos.TipoUsuario = usuarioActual.TipoUsuario;
+        datos.Estado = usuarioActual.Estado;
+        if (!ValidarDatos(datos, out error))
+            return false;
 
         if (usuarios.ExisteDuplicado(datos, true))
         {
-            error = "El nombre de usuario o correo ya existe";
+            error = ErrorDuplicado;
             return false;
         }
 
-        if (string.IsNullOrWhiteSpace(datos.Contrasena))
+        try
         {
-            usuarios.Actualizar(datos);
+            if (string.IsNullOrWhiteSpace(datos.Contrasena))
+            {
+                usuarios.Actualizar(datos);
+            }
+            else
+            {
+                var cifrado = Cifrar(datos.Contrasena);
+                usuarios.Actualizar(
+                    datos,
+                    cifrado.ContrasenaCifrada,
+                    cifrado.Nonce,
+                    cifrado.EtiquetaAutenticacion);
+            }
         }
-        else
+        catch (MySqlException excepcion) when (excepcion.Number == 1062)
         {
-            var cifrado = Cifrar(datos.Contrasena);
-            usuarios.Actualizar(
-                datos,
-                cifrado.ContrasenaCifrada,
-                cifrado.Nonce,
-                cifrado.EtiquetaAutenticacion);
+            error = ErrorDuplicado;
+            return false;
         }
 
         error = null;
@@ -166,8 +211,14 @@ public class UsuarioService(
     }
 
     // valida el estado antes de actualizarlo en la base
-    public bool CambiarEstadoUsuario(int idUsuario, string estado, out string? error)
+    public bool CambiarEstadoUsuario(int idUsuario, string estado, int idUsuarioActual, out string? error)
     {
+        if (idUsuario == idUsuarioActual && estado != "Activo")
+        {
+            error = "No puede desactivar su propia cuenta.";
+            return false;
+        }
+
         var estadosPermitidos = new[] { "Activo", "Inactivo", "Bloqueado" };
         if (!estadosPermitidos.Contains(estado))
         {
@@ -180,9 +231,42 @@ public class UsuarioService(
         return actualizados > 0;
     }
 
-    // captura la llave foranea para dar un mensaje claro al usuario
-    public bool EliminarUsuario(int idUsuario, out string? error)
+    private static bool ValidarDatos(UsuarioFormulario datos, out string? error)
     {
+        try
+        {
+            ValidacionLongitud.Caracteres(datos.NombreCompleto, 150, "El nombre completo");
+            ValidacionLongitud.Caracteres(datos.NombreUsuario, 50, "El nombre de usuario");
+            ValidacionLongitud.Caracteres(datos.Correo, 150, "El correo");
+            // La contraseña cifrada se guarda en Base64 dentro de un campo TEXT.
+            if (datos.Contrasena is not null && Encoding.UTF8.GetByteCount(datos.Contrasena) > 49149)
+                throw new ArgumentException("La contraseña supera el tamaño permitido.");
+        }
+        catch (ArgumentException excepcion)
+        {
+            error = excepcion.Message;
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(datos.NombreCompleto) || string.IsNullOrWhiteSpace(datos.NombreUsuario))
+            error = "Digite el nombre completo y el nombre de usuario.";
+        else if (string.IsNullOrWhiteSpace(datos.Correo) || !new EmailAddressAttribute().IsValid(datos.Correo))
+            error = "Digite un correo valido.";
+        else if (datos.Estado is not ("Activo" or "Inactivo" or "Bloqueado"))
+            error = "El estado seleccionado no es valido.";
+        else
+            error = null;
+        return error is null;
+    }
+
+    // captura la llave foranea para dar un mensaje claro al usuario
+    public bool EliminarUsuario(int idUsuario, int idUsuarioActual, out string? error)
+    {
+        if (idUsuario == idUsuarioActual)
+        {
+            error = ErrorAutoEliminacion;
+            return false;
+        }
+
         try
         {
             var eliminados = usuarios.Eliminar(idUsuario);

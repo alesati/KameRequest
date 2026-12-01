@@ -53,6 +53,7 @@ public class DesgloseRepository(IDbConnectionFactory conexiones)
     public int Crear(DesgloseSolicitud desglose)
     {
         using var conexion = conexiones.CreateConnection();
+        conexion.Open();
         const string sql = """
             INSERT INTO DesglosesSolicitud
                 (IdSolicitud, Mes, Anio, Horas, Monto, PorcentajeCobro, Observaciones)

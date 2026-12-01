@@ -31,6 +31,7 @@ public class EstadoRepository(IDbConnectionFactory conexiones)
     public int Crear(Estado estado)
     {
         using var conexion = conexiones.CreateConnection();
+        conexion.Open();
         conexion.Execute("INSERT INTO EstadosSolicitud (Nombre) VALUES (@Nombre);", estado);
         return conexion.ExecuteScalar<int>("SELECT LAST_INSERT_ID();");
     }

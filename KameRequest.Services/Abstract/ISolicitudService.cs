@@ -14,7 +14,6 @@ public interface ISolicitudService
     (Solicitud Anterior, Solicitud Actual) ActualizarConNotificacion(ClaimsPrincipal usuario, Solicitud solicitud);
     int Eliminar(int id);
     Solicitud? EliminarSeguro(int id);
-    void ActualizarPublicacionExterna(int idSolicitud, bool publicada, DateTime? fechaVencimiento);
     IReadOnlyList<EstadoSolicitud> ListarEstados();
     IReadOnlyList<Solicitud> NuevasSinRespuesta(int idEstadoNueva);
     int? ObtenerIdEstadoPorNombre(string nombre);

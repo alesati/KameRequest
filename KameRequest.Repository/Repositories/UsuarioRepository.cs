@@ -71,6 +71,7 @@ public class UsuarioRepository(IDbConnectionFactory conexiones)
     public int Crear(UsuarioFormulario datos, string cifrada, byte[] nonce, byte[] etiqueta)
     {
         using var conexion = conexiones.CreateConnection();
+        conexion.Open();
         const string sql = """
             INSERT INTO Usuarios
                 (NombreCompleto, NombreUsuario, Correo, TipoUsuario, Estado,

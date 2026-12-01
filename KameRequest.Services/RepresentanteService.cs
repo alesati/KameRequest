@@ -2,6 +2,7 @@ using KameRequest.Models;
 using KameRequest.Repository.Repositories;
 using KameRequest.Services.Abstract;
 using MySqlConnector;
+using System.ComponentModel.DataAnnotations;
 
 namespace KameRequest.Services;
 
@@ -15,6 +16,7 @@ public class RepresentanteService(RepresentanteRepository repositorio) : IRepres
 
     public IReadOnlyList<Representante> ObtenerPagina(int pagina, int tamano)
     {
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
         return repositorio.ObtenerPagina(pagina, tamano);
     }
 
@@ -30,11 +32,13 @@ public class RepresentanteService(RepresentanteRepository repositorio) : IRepres
 
     public int Crear(Representante representante)
     {
+        Validar(representante);
         return repositorio.Crear(representante);
     }
 
     public void Actualizar(Representante representante)
     {
+        Validar(representante);
         repositorio.Actualizar(representante);
     }
 
@@ -58,5 +62,15 @@ public class RepresentanteService(RepresentanteRepository repositorio) : IRepres
         {
             throw new InvalidOperationException("No se puede eliminar un registro con datos relacionados.");
         }
+    }
+
+    private static void Validar(Representante representante)
+    {
+        if (string.IsNullOrWhiteSpace(representante.Nombre))
+            throw new ArgumentException("El nombre es obligatorio.");
+        ValidacionLongitud.Caracteres(representante.Nombre, 150, "El nombre");
+        ValidacionLongitud.Caracteres(representante.Email, 150, "El correo");
+        if (string.IsNullOrWhiteSpace(representante.Email) || !new EmailAddressAttribute().IsValid(representante.Email))
+            throw new ArgumentException("Digite un correo valido.");
     }
 }
