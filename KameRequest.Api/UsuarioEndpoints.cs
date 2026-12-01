@@ -27,20 +27,19 @@ public static class UsuarioEndpoints
             return usuario is null ? Results.NotFound() : Results.Ok(Respuesta(usuario));
         });
 
-        grupo.MapPost("/", (DatosUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (UsuarioFormulario nuevo, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var nuevo = datos.AModelo();
+            nuevo.IdUsuario = 0;
             if (!operaciones.CrearUsuario(usuario, nuevo, out var error))
                 return error == UsuarioService.ErrorDuplicado ? Results.Conflict(new { mensaje = error }) : Results.BadRequest(new { mensaje = error });
             var respuesta = Respuesta(nuevo);
             return Results.Created($"/api/usuarios/{nuevo.IdUsuario}", respuesta);
         });
 
-        grupo.MapPut("/{id:int}", (int id, DatosUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int id, UsuarioFormulario actual, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.ObtenerUsuario(id);
             if (anterior is null) return Results.NotFound();
-            var actual = datos.AModelo();
             actual.IdUsuario = id;
             if (!operaciones.ActualizarUsuario(usuario, anterior, actual, out var error))
                 return error == UsuarioService.ErrorDuplicado ? Results.Conflict(new { mensaje = error }) : Results.BadRequest(new { mensaje = error });
@@ -48,7 +47,7 @@ public static class UsuarioEndpoints
             return Results.Ok(respuesta);
         });
 
-        grupo.MapPut("/{id:int}/estado", (int id, DatosEstadoUsuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}/estado", (int id, Usuario datos, IUsuarioService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             if (!int.TryParse(usuario.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuarioActual))
                 return Results.Unauthorized();
@@ -80,23 +79,3 @@ public static class UsuarioEndpoints
     };
 }
 
-// Datos recibidos al crear o editar una cuenta.
-public class DatosUsuario
-{
-    public string NombreCompleto { get; set; } = string.Empty;
-    public string NombreUsuario { get; set; } = string.Empty;
-    public string Correo { get; set; } = string.Empty;
-    public string? Contrasena { get; set; }
-
-    public UsuarioFormulario AModelo() => new()
-    {
-        NombreCompleto = NombreCompleto, NombreUsuario = NombreUsuario,
-        Correo = Correo, Contrasena = Contrasena
-    };
-}
-
-// Estado solicitado para una cuenta existente.
-public class DatosEstadoUsuario
-{
-    public string Estado { get; set; } = string.Empty;
-}

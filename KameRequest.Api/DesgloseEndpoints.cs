@@ -24,9 +24,9 @@ public static class DesgloseEndpoints
             return desglose is null ? Results.NotFound() : Results.Ok(desglose);
         });
 
-        grupo.MapPost("/", (int idSolicitud, DatosDesglose datos, IDesgloseService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (int idSolicitud, DesgloseSolicitud desglose, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var desglose = datos.AModelo();
+            desglose.IdDesglose = 0;
             try
             {
                 desglose = operaciones.CrearDesglose(usuario, idSolicitud, desglose);
@@ -43,9 +43,8 @@ public static class DesgloseEndpoints
             return Results.Created($"/api/solicitudes/{idSolicitud}/desgloses/{desglose.IdDesglose}", creado);
         });
 
-        grupo.MapPut("/{id:int}", (int idSolicitud, int id, DatosDesglose datos, IDesgloseService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int idSolicitud, int id, DesgloseSolicitud desglose, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var desglose = datos.AModelo();
             desglose.IdDesglose = id;
             try
             {
@@ -75,19 +74,3 @@ public static class DesgloseEndpoints
     }
 }
 
-// Datos que el cliente puede enviar para crear o editar un desglose.
-public class DatosDesglose
-{
-    public int Mes { get; set; }
-    public int Anio { get; set; }
-    public decimal Horas { get; set; }
-    public decimal Monto { get; set; }
-    public decimal PorcentajeCobro { get; set; }
-    public string? Observaciones { get; set; }
-
-    public DesgloseSolicitud AModelo() => new()
-    {
-        Mes = Mes, Anio = Anio, Horas = Horas, Monto = Monto,
-        PorcentajeCobro = PorcentajeCobro, Observaciones = Observaciones
-    };
-}

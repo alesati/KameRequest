@@ -20,19 +20,19 @@ public static class MantenimientoEndpoints
             var dato = servicio.Obtener(id);
             return dato is null ? Results.NotFound() : Results.Ok(dato);
         });
-        representantes.MapPost("/", (DatosRepresentante datos, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        representantes.MapPost("/", (Representante representante, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var representante = new Representante { Nombre = datos.Nombre, Email = datos.Email };
+            representante.IdRepresentante = 0;
             try { operaciones.CrearRepresentante(usuario, representante); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
             return Results.Created($"/api/representantes/{representante.IdRepresentante}", representante);
         });
-        representantes.MapPut("/{id:int}", (int id, DatosRepresentante datos, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        representantes.MapPut("/{id:int}", (int id, Representante representante, IRepresentanteService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.Obtener(id);
             if (anterior is null) return Results.NotFound();
-            var representante = new Representante { IdRepresentante = id, Nombre = datos.Nombre, Email = datos.Email };
+            representante.IdRepresentante = id;
             try { operaciones.ActualizarRepresentante(usuario, anterior, representante); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
@@ -59,19 +59,19 @@ public static class MantenimientoEndpoints
             var dato = servicio.Obtener(id);
             return dato is null ? Results.NotFound() : Results.Ok(dato);
         });
-        estados.MapPost("/", (DatosEstado datos, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        estados.MapPost("/", (Estado estado, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var estado = new Estado { Nombre = datos.Nombre };
+            estado.idEstado = 0;
             try { operaciones.CrearEstado(usuario, estado); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
             return Results.Created($"/api/estados/{estado.idEstado}", estado);
         });
-        estados.MapPut("/{id:int}", (int id, DatosEstado datos, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        estados.MapPut("/{id:int}", (int id, Estado estado, IEstadoService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
             var anterior = servicio.Obtener(id);
             if (anterior is null) return Results.NotFound();
-            var estado = new Estado { idEstado = id, Nombre = datos.Nombre };
+            estado.idEstado = id;
             try { operaciones.ActualizarEstado(usuario, anterior, estado); }
             catch (RegistroDuplicadoException error) { return Results.Conflict(new { mensaje = error.Message }); }
             catch (ArgumentException error) { return Results.BadRequest(new { mensaje = error.Message }); }
@@ -89,17 +89,4 @@ public static class MantenimientoEndpoints
         });
     }
 
-}
-
-// Datos editables de un representante.
-public class DatosRepresentante
-{
-    public string Nombre { get; set; } = string.Empty;
-    public string Email { get; set; } = string.Empty;
-}
-
-// Datos editables de un estado.
-public class DatosEstado
-{
-    public string Nombre { get; set; } = string.Empty;
 }

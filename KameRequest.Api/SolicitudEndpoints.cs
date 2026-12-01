@@ -29,9 +29,9 @@ public static class SolicitudEndpoints
         });
 
         // El servicio valida y guarda; la respuesta incluye la ruta del registro creado.
-        grupo.MapPost("/", (DatosSolicitud datos, ISolicitudService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPost("/", (Solicitud solicitud, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var solicitud = datos.AModelo();
+            solicitud.IdSolicitud = 0;
             try
             {
                 solicitud = operaciones.CrearSolicitud(usuario, solicitud);
@@ -49,9 +49,8 @@ public static class SolicitudEndpoints
             return Results.Created($"/api/solicitudes/{solicitud.IdSolicitud}", RespuestaSolicitud.DesdeModelo(creada));
         });
 
-        grupo.MapPut("/{id:int}", (int id, DatosSolicitud datos, ISolicitudService servicio, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+        grupo.MapPut("/{id:int}", (int id, Solicitud solicitud, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
         {
-            var solicitud = datos.AModelo();
             solicitud.IdSolicitud = id;
             try
             {
@@ -83,37 +82,6 @@ public static class SolicitudEndpoints
             }
         });
     }
-}
-
-// Campos editables de la interfaz principal.
-public class DatosSolicitud
-{
-    public string ConsecutivoOficio { get; set; } = string.Empty;
-    public string Titulo { get; set; } = string.Empty;
-    public string? Descripcion { get; set; }
-    public int? IdRepresentante { get; set; }
-    public string? Observaciones { get; set; }
-    public int IdEstado { get; set; }
-    public DateTime? FechaIngreso { get; set; }
-    public DateTime? FechaRespuesta { get; set; }
-    public DateTime? FechaInicio { get; set; }
-    public string? DocumentoRespuesta { get; set; }
-    public string? DocumentoInicio { get; set; }
-
-    public Solicitud AModelo() => new()
-    {
-        ConsecutivoOficio = ConsecutivoOficio,
-        Titulo = Titulo,
-        Descripcion = Descripcion,
-        IdRepresentante = IdRepresentante,
-        Observaciones = Observaciones,
-        IdEstado = IdEstado,
-        FechaIngreso = FechaIngreso ?? default,
-        FechaRespuesta = FechaRespuesta,
-        FechaInicio = FechaInicio,
-        DocumentoRespuesta = DocumentoRespuesta,
-        DocumentoInicio = DocumentoInicio
-    };
 }
 
 // Datos de la solicitud usados por la interfaz principal.
