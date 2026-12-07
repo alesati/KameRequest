@@ -1,25 +1,18 @@
+import { useState } from 'react'
 import { api } from '../utilidades/api.js'
 import { useCarga } from '../utilidades/hooks.js'
 import { colones } from '../utilidades/formato.js'
 import { Filtros, leerPeriodo } from '../componentes/Reporte.jsx'
-import { Mensajes } from '../componentes/Comunes.jsx'
-
-// La API entrega 10 filas por llamada y la pantalla original las muestra todas.
-async function cargarTodo({ mes, anio }, signal) {
-  const pedir = pagina => api(`/api/reportes/facturacion-mensual?mes=${mes}&anio=${anio}&pagina=${pagina}&tamano=10`, { signal })
-  const primera = await pedir(1)
-  const filas = [...primera.datos]
-  for (let pagina = 2; filas.length < primera.cantidad; pagina++) {
-    const siguiente = await pedir(pagina)
-    if (siguiente.datos.length === 0) break
-    filas.push(...siguiente.datos)
-  }
-  return { filas, totales: primera.totales }
-}
+import { Mensajes, Paginacion } from '../componentes/Comunes.jsx'
 
 export default function FacturacionMes({ parametros, version }) {
+  return <ReporteFacturacion key={version} parametros={parametros} version={version} />
+}
+
+function ReporteFacturacion({ parametros, version }) {
+  const [pagina, setPagina] = useState(1)
   const periodo = leerPeriodo(parametros)
-  const { datos, error, cargando } = useCarga(signal => cargarTodo(periodo, signal), [version])
+  const { datos, error, cargando } = useCarga(signal => api(`/api/reportes/facturacion-mensual?${new URLSearchParams({ mes: periodo.mes, anio: periodo.anio, pagina, tamano: 10 })}`, { signal }), [version, pagina])
 
   return (
     <div className="container-fluid mt-4 px-4 reportes-page">
@@ -40,7 +33,7 @@ export default function FacturacionMes({ parametros, version }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {datos.filas.length > 0 ? datos.filas.map((item, i) => (
+                  {datos.datos.length > 0 ? datos.datos.map((item, i) => (
                     <tr key={i}>
                       <td>{item.consecutivoOficio}</td>
                       <td>{item.titulo}</td>
@@ -54,7 +47,7 @@ export default function FacturacionMes({ parametros, version }) {
                     <tr><td colSpan="7" className="text-center py-4 text-muted">No se encontró facturacion para el mes y año seleccionado.</td></tr>
                   )}
                 </tbody>
-                {datos.filas.length > 0 && (
+                {datos.cantidad > 0 && (
                   <tfoot>
                     <tr className="table-info fw-bold">
                       <td colSpan="4" className="text-start fs-7">Totales:</td>
@@ -66,9 +59,12 @@ export default function FacturacionMes({ parametros, version }) {
                 )}
               </table>
             </div>
+            <Paginacion pagina={pagina} total={Math.ceil(datos.cantidad / 10)}
+              onCambiar={setPagina} etiqueta="Paginación del reporte de facturación" />
           </div>
         </div>
       )}
     </div>
   )
 }
+

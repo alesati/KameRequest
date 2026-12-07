@@ -2,7 +2,7 @@
 import { navegar } from '../utilidades/rutas.jsx'
 import { useFormulario } from '../utilidades/hooks.js'
 import { fecha, numero } from '../utilidades/formato.js'
-import { Mensajes } from './Comunes.jsx'
+import { Mensajes, Paginacion } from './Comunes.jsx'
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre']
 
@@ -60,7 +60,7 @@ export function Filtros({ parametros, selector, columnaMes, columnaBoton, claseB
   )
 }
 
-export function ResultadoTareas({ titulo, periodo, carga, vacio, etiquetaTotal }) {
+export function ResultadoTareas({ titulo, periodo, carga, vacio, etiquetaTotal, paginacion }) {
   if (carga.error) return <Mensajes error={carga.error} />
   if (carga.cargando || !carga.datos) return <p className="text-muted">Cargando...</p>
   const { datos, totalHoras } = carga.datos
@@ -103,7 +103,12 @@ export function ResultadoTareas({ titulo, periodo, carga, vacio, etiquetaTotal }
             )}
           </table>
         </div>
+        {paginacion && (
+          <Paginacion pagina={paginacion.pagina} total={paginacion.total}
+            onCambiar={paginacion.onCambiar} etiqueta="Paginación del reporte de tareas" />
+        )}
       </div>
     </div>
   )
 }
+
