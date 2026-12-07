@@ -29,6 +29,16 @@ public class ReporteService(ReporteRepository repositorio, SolicitudRepository s
         return repositorio.TareasPorUsuario(usuario, mes, anio);
     }
 
+    public (IReadOnlyList<TareaReporteDto> Datos, int Cantidad, decimal TotalHoras) TareasPorUsuarioPaginadas(string usuario, int mes, int anio, int pagina, int tamano)
+    {
+        if (!ParametrosUsuarioValidos(usuario, mes, anio))
+            throw new ValidacionException("Indique el usuario y un periodo valido.");
+        ValidacionPaginacion.Validar(pagina, tamano, 10);
+        var datos = repositorio.TareasPorUsuario(usuario, mes, anio, pagina, tamano);
+        var (cantidad, totalHoras) = repositorio.TotalesTareasPorUsuario(usuario, mes, anio);
+        return (datos, cantidad, totalHoras);
+    }
+
     public IReadOnlyList<TareaReporteDto> TareasPorSolicitud(int idSolicitud, int mes, int anio)
     {
         if (!ParametrosSolicitudValidos(idSolicitud, mes, anio))
@@ -72,3 +82,4 @@ public class ReporteService(ReporteRepository repositorio, SolicitudRepository s
             throw new ValidacionException("Indique un periodo valido.");
     }
 }
+

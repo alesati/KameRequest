@@ -24,8 +24,15 @@ public static class ReporteEndpoints
             })));
 
         grupo.MapGet("/tareas-por-usuario", (string nombreUsuario, int mes, int anio,
-            IReporteService reportes, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario) =>
+            IReporteService reportes, OperacionesConBitacoraService operaciones, ClaimsPrincipal usuario, int? pagina, int? tamano) =>
         {
+            if (pagina.HasValue || tamano.HasValue)
+            {
+                var numeroPagina = pagina ?? 1;
+                var cantidadPagina = tamano ?? 10;
+                var resultado = operaciones.ReporteTareasUsuarioPaginado(usuario, nombreUsuario, mes, anio, numeroPagina, cantidadPagina);
+                return Results.Ok(new { datos = resultado.Datos, pagina = numeroPagina, tamano = cantidadPagina, cantidad = resultado.Cantidad, totalHoras = resultado.TotalHoras });
+            }
             var datos = operaciones.ReporteTareasUsuario(usuario, nombreUsuario, mes, anio);
             return Results.Ok(new { datos, totalHoras = reportes.TotalHoras(datos) });
         });
@@ -56,3 +63,4 @@ public static class ReporteEndpoints
     }
 
 }
+

@@ -34,6 +34,36 @@ public class ReporteRepository(IDbConnectionFactory conexiones)
         return conexion.Query<TareaReporteDto>(sql, new { usuario, mes, anio }).ToList();
     }
 
+    public IReadOnlyList<TareaReporteDto> TareasPorUsuario(string usuario, int mes, int anio, int pagina, int tamano)
+    {
+        using var conexion = conexiones.CreateConnection();
+        const string sql = """
+            SELECT u.NombreCompleto AS Usuario, t.Fecha, t.Descripcion, t.HorasInvertidas,
+                   s.ConsecutivoOficio, s.Titulo AS TituloSolicitud
+            FROM Tareas t
+            INNER JOIN Usuarios u ON u.IdUsuario = t.IdUsuario
+            INNER JOIN Solicitudes s ON s.IdSolicitud = t.IdSolicitud
+            WHERE u.NombreCompleto = @usuario AND MONTH(t.Fecha) = @mes AND YEAR(t.Fecha) = @anio
+            ORDER BY t.Fecha ASC, t.IdTarea ASC
+            LIMIT @tamano OFFSET @offset;
+            """;
+        return conexion.Query<TareaReporteDto>(sql, new { usuario, mes, anio, tamano, offset = (pagina - 1) * tamano }).ToList();
+    }
+
+    public (int Cantidad, decimal TotalHoras) TotalesTareasPorUsuario(string usuario, int mes, int anio)
+    {
+        using var conexion = conexiones.CreateConnection();
+        const string sql = """
+            SELECT COUNT(*) AS Cantidad, COALESCE(SUM(t.HorasInvertidas), 0) AS TotalHoras
+            FROM Tareas t
+            INNER JOIN Usuarios u ON u.IdUsuario = t.IdUsuario
+            INNER JOIN Solicitudes s ON s.IdSolicitud = t.IdSolicitud
+            WHERE u.NombreCompleto = @usuario AND MONTH(t.Fecha) = @mes AND YEAR(t.Fecha) = @anio;
+            """;
+        var total = conexion.QuerySingle<(int Cantidad, decimal TotalHoras)>(sql, new { usuario, mes, anio });
+        return total;
+    }
+
     public IReadOnlyList<TareaReporteDto> TareasPorSolicitud(int idSolicitud, int mes, int anio)
     {
         using var conexion = conexiones.CreateConnection();
@@ -59,7 +89,7 @@ public class ReporteRepository(IDbConnectionFactory conexiones)
             FROM Solicitudes s
             INNER JOIN DesglosesSolicitud d ON d.IdSolicitud = s.IdSolicitud
             WHERE d.Mes = @mes AND d.Anio = @anio
-            ORDER BY s.ConsecutivoOficio
+            ORDER BY s.ConsecutivoOficio, d.IdDesglose
             LIMIT @tamano OFFSET @offset;
             """;
         var offset = (pagina - 1) * tamano;
@@ -90,5 +120,6 @@ public class ReporteRepository(IDbConnectionFactory conexiones)
         return conexion.QuerySingle<Rpt_FacturacionMes>(sql, new { mes, anio });
     }
 }
+
 
 

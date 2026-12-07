@@ -174,6 +174,13 @@ public class OperacionesConBitacoraService(
         return datos;
     }
 
+    public (IReadOnlyList<TareaReporteDto> Datos, int Cantidad, decimal TotalHoras) ReporteTareasUsuarioPaginado(ClaimsPrincipal usuario, string nombre, int mes, int anio, int pagina, int tamano)
+    {
+        var resultado = reportes.TareasPorUsuarioPaginadas(nombre, mes, anio, pagina, tamano);
+        bitacora.RegistrarConsulta(usuario, "reporte de tareas por usuario");
+        return resultado;
+    }
+
     public (Solicitud Solicitud, IReadOnlyList<TareaReporteDto> Datos) ReporteTareasSolicitud(ClaimsPrincipal usuario, int id, int mes, int anio)
     {
         var resultado = reportes.ReportePorSolicitud(id, mes, anio);
@@ -190,3 +197,4 @@ public class OperacionesConBitacoraService(
         return (datos, cantidad, totales);
     }
 }
+
